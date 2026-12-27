@@ -526,6 +526,48 @@ body.sheet-open{overflow:hidden}
 body.sheet-open .toast{top:14px;bottom:auto;transform:translate(-50%,-12px)}
 body.sheet-open .toast.show{transform:translate(-50%,0)}
 
+/* ===== 내 서재: 책 직접 추가 ===== */
+.lib-toggle.shelf-add-toggle{border-color:#9c4457;background:#fff6f8;color:#8f3a4c}
+.lib-toggle.shelf-add-toggle:hover{background:#fbeef1}
+.lib-toggle.shelf-add-toggle[hidden]{display:none}
+.custom-section{--accent:#9c4457;--accent-soft:#fbeef1;--accent-line:#eec4ce;margin-top:18px;scroll-margin-top:140px}
+.custom-section[hidden]{display:none}
+.custom-section .part-head{border-bottom-color:var(--accent-line)}
+.custom-section .part-badge{background:#9c4457}
+.card.custom{--accent:#9c4457;--accent-soft:#fbeef1;--accent-line:#eec4ce;border-top-color:#9c4457}
+.card.custom .cover-wrap{background:linear-gradient(160deg,#fbeef1,#fff8f9)}
+.custom-cover{position:relative;width:120px;height:170px;max-width:100%;border-radius:5px 10px 10px 5px;background:linear-gradient(150deg,#a54e62 0%,#7c3347 58%,#56202f 100%);color:#fff8ec;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 12px 14px 18px;text-align:center;box-shadow:0 9px 18px -6px rgba(80,30,44,.5),inset 6px 0 0 rgba(255,255,255,.16);overflow:hidden}
+.custom-cover:before{content:"";position:absolute;left:10px;top:0;bottom:0;width:1px;background:rgba(255,255,255,.28)}
+.custom-cover .cc-kicker{font-size:9px;font-weight:800;letter-spacing:.14em;opacity:.85}
+.custom-cover .cc-title{font-size:14px;font-weight:800;line-height:1.28;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
+.custom-cover .cc-author{font-size:10px;font-weight:600;opacity:.88;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.subj-badge.custom-badge{background:#fbeef1;color:#8f3a4c;border:1px solid #eec4ce}
+.card.custom .custom-memo{margin-top:2px;padding:5px 7px;border-radius:8px;background:#fbf5f7;border:1px solid #f0dde3;color:#6a4550;font-size:11.8px;line-height:1.45}
+.card.custom .custom-memo b{font-size:10px;font-weight:800;color:#9c4457;margin-right:3px}
+.custom-acts{flex-direction:column;gap:4px}
+.custom-acts .cact.loan{width:100%;flex:none}
+.custom-acts-row{display:flex;gap:4px}
+.custom-acts-row .cact{flex:1 1 0;width:auto;min-width:0}
+.cact.edit{border-color:#dccf9f;background:#fbf6e7;color:#6b4f12}
+.cact.edit:hover{background:#f6eed4}
+.cact.del{border-color:#eec4c4;background:#fff5f5;color:#9a3b3b}
+.cact.del:hover{background:#fdeaea}
+
+/* ===== 책 직접 추가 · 수정 바텀 시트 ===== */
+.bf-field{display:flex;flex-direction:column;gap:4px;margin:0 0 10px;min-width:0}
+.bf-label{font-size:12px;font-weight:800;color:var(--ink)}
+.bf-label b{font-size:10px;font-weight:800;color:#9c4457;margin-left:3px}
+.bf-field input{width:100%;min-width:0;border:1.5px solid var(--line);border-radius:11px;padding:10px 12px;font-size:14px;background:#fff;color:var(--ink);font-family:inherit;outline:none}
+.bf-field input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,160,74,.18)}
+.bf-field input::placeholder{color:#a9b2bd}
+.bf-row{display:flex;gap:8px}
+.bf-row .bf-field{flex:1 1 0}
+.bf-hint{margin:-3px 0 10px;font-size:11px;line-height:1.5;color:var(--sub)}
+.bf-err{margin:0 0 8px;padding:7px 10px;border-radius:9px;background:#fdecec;border:1px solid #efc3c3;color:#a02f28;font-size:12px;font-weight:700}
+.bf-err[hidden]{display:none}
+.bf-actions{display:flex;gap:8px;margin-top:2px}
+.bf-actions .mini-btn{flex:1}
+
 @media (max-width:760px){
   .libbar-inner{padding:7px 10px 8px;gap:6px}
   .libbar-label{font-size:11px;order:1}
@@ -545,6 +587,14 @@ body.sheet-open .toast.show{transform:translate(-50%,0)}
   .lib-book-title{font-size:13px}
   .lib-book .pill{font-size:12px;padding:4px 8px 5px}
   .copy .call{font-size:16px}
+  .custom-section{scroll-margin-top:172px}
+  .custom-cover{width:96px;height:136px;padding:10px 8px 10px 14px;gap:4px}
+  .custom-cover:before{left:7px}
+  .custom-cover .cc-kicker{font-size:8px}
+  .custom-cover .cc-title{font-size:12.4px;-webkit-line-clamp:3}
+  .custom-cover .cc-author{font-size:9px}
+  .custom-acts-row .cact{font-size:10.5px;padding:4px 3px}
+  .bf-row{flex-direction:column;gap:0}
 }
 
 @media (prefers-color-scheme: dark){
@@ -604,6 +654,19 @@ body.sheet-open .toast.show{transform:translate(-50%,0)}
   .mini-btn{background:var(--card);border-color:var(--line);color:var(--ink)}
   .mini-btn.solid{background:#3d6a99;border-color:#3d6a99;color:#fff}
   .toast{background:rgba(235,238,246,.95);color:#16243a}
+  .lib-toggle.shelf-add-toggle{background:#33202a;border-color:#5a3540;color:#e79aac}
+  .custom-section .part-badge{background:#9c4457}
+  .card.custom{--accent-soft:#33202a;--accent-line:#5a3540}
+  .card.custom .cover-wrap{background:linear-gradient(160deg,#33202a,#1b1d27)}
+  .subj-badge.custom-badge{background:#33202a;color:#e79aac;border-color:#5a3540}
+  .card.custom .custom-memo{background:#2a222a;border-color:#4a3540;color:#e6c6cf}
+  .card.custom .custom-memo b{color:#f3b9c6}
+  .cact.edit{background:#33291a;border-color:#5a4c2c;color:#f0cf86}
+  .cact.del{background:#3a2229;border-color:#5a3540;color:#e79aac}
+  .bf-field input{background:var(--card);border-color:var(--line);color:var(--ink)}
+  .bf-field input::placeholder{color:#6b7188}
+  .bf-err{background:#3a2229;border-color:#6a3540;color:#ffb3b3}
+  .bf-label b{color:#f3b9c6}
 }
 
 </style>
@@ -648,6 +711,7 @@ body.sheet-open .toast.show{transform:translate(-50%,0)}
     <div class="libbar-toggles">
       <button type="button" class="lib-toggle" id="libAvailToggle" aria-pressed="false" aria-label="도서관 대출 가능한 책만 보기">📚 도서관 대출 가능만 보기</button>
       <button type="button" class="lib-toggle shelf-toggle" id="shelfToggle" aria-pressed="false" aria-label="내 서재에 담은 책만 보기">❤️ 내 서재 <span class="n" id="shelfCount">0</span></button>
+      <button type="button" class="lib-toggle shelf-add-toggle" id="customAddBtn" hidden aria-label="내 서재에 책 직접 추가">+ 책 직접 추가</button>
     </div>
     <div class="libbar-favs" id="libFavs" aria-label="즐겨찾기 도서관"></div>
     <p class="libbar-status" id="libStatus" role="status" aria-live="polite"></p>
@@ -903,6 +967,15 @@ body.sheet-open .toast.show{transform:translate(-50%,0)}
 </div>
     </div>
   </details>
+
+<section class="custom-section" id="customSection" hidden>
+  <div class="part-head">
+    <span class="part-badge">➕ 직접 추가</span>
+    <div class="part-title-wrap"><h2>내가 직접 추가한 책 <span class="part-count" id="customCount">0권</span></h2><p class="part-sub">목록에 없는 책도 내 서재에 담아 두고 도서관 대출을 확인할 수 있어요. (이 기기에만 저장)</p></div>
+    <span class="part-tag">❤️ 내 서재</span>
+  </div>
+  <div class="grid" id="customGrid"></div>
+</section>
 
 <div class="subject-divider sd-math" data-divider="math">
   <span class="sd-line"></span>
@@ -4224,10 +4297,38 @@ body.sheet-open .toast.show{transform:translate(-50%,0)}
   </div>
 </div>
 
+<div class="sheet-wrap" id="bookSheet" hidden>
+  <div class="sheet-scrim" data-close="book"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="bookSheetTitle">
+    <div class="sheet-grip"></div>
+    <div class="sheet-head">
+      <h2 id="bookSheetTitle">책 직접 추가</h2>
+      <button type="button" class="sheet-close" data-close="book" aria-label="책 추가 닫기">✕</button>
+    </div>
+    <div class="sheet-body">
+      <form id="bookForm" novalidate>
+        <label class="bf-field" for="bfTitle"><span class="bf-label">책 제목 <b>필수</b></span><input id="bfTitle" type="text" maxlength="120" placeholder="예: 어린 왕자" autocomplete="off" required /></label>
+        <label class="bf-field" for="bfAuthor"><span class="bf-label">저자</span><input id="bfAuthor" type="text" maxlength="80" placeholder="예: 생텍쥐페리" autocomplete="off" /></label>
+        <div class="bf-row">
+          <label class="bf-field" for="bfPublisher"><span class="bf-label">출판사</span><input id="bfPublisher" type="text" maxlength="80" placeholder="선택" autocomplete="off" /></label>
+          <label class="bf-field" for="bfIsbn"><span class="bf-label">ISBN</span><input id="bfIsbn" type="text" inputmode="numeric" maxlength="20" placeholder="선택" autocomplete="off" /></label>
+        </div>
+        <label class="bf-field" for="bfMemo"><span class="bf-label">한 줄 메모</span><input id="bfMemo" type="text" maxlength="140" placeholder="예: 아이가 읽고 싶어 한 책" autocomplete="off" /></label>
+        <p class="bf-hint">ISBN을 넣으면 그 번호로 정확한 책을 찾아 도서관 대출을 확인해요. ISBN이 없으면 제목으로 찾아요. 입력한 내용은 이 기기에만 저장돼요.</p>
+        <p class="bf-err" id="bfErr" role="alert" hidden></p>
+        <div class="bf-actions">
+          <button type="button" class="mini-btn" id="bfCancel">취소</button>
+          <button type="submit" class="mini-btn solid" id="bfSave">내 서재에 저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>window.__MB_META = {"all": {"rec": 76, "intro": 61, "chall": 15, "excl": "수학 25권 · 과학 26권"}, "math": {"rec": 15, "intro": 8, "chall": 7, "excl": "수학 25권"}, "science": {"rec": 16, "intro": 10, "chall": 6, "excl": "과학 26권"}, "m100": {"rec": 14, "intro": 12, "chall": 2, "excl": "제외 없음"}, "chk": {"rec": 31, "intro": 31, "chall": 0, "excl": "제외 없음"}};</script>
 <script src="libraries-kr.js?v=1" defer></script>
-<script src="app.js?v=4" defer></script>
+<script src="app.js?v=5" defer></script>
 </body>
 </html>
