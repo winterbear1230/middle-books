@@ -519,6 +519,8 @@
         publisher: cleanField(raw.publisher, 80),
         isbn: cleanIsbn(raw.isbn),
         memo: cleanField(raw.memo, 140),
+        cover: cleanCoverUrl(raw.cover),
+        coverCheckedAt: Number(raw.coverCheckedAt) || 0,
         addedAt: Number(raw.addedAt) || 0,
         updatedAt: Number(raw.updatedAt) || Number(raw.addedAt) || 0
       });
@@ -795,6 +797,193 @@
     var d = isbnDigits(s);
     return d.length === 10 || d.length === 13;
   }
+
+  /* ---- 직접 추가한 책: 실제 책 표지 자동 찾기 --------------------------------
+     같은 서버의 알라딘 공개 검색 함수(nw_search_books_start / nw_search_books_result)로
+     표지를 찾습니다. ISBN이 있으면 ISBN 먼저, 없으면 제목(+저자)으로 찾고,
+     결과가 없거나 그림 로드에 실패하면 타이포 미니 커버를 그대로 둡니다. */
+  var coverLookups = {};        // 지금 표지를 찾고 있는 책 key
+  var coverBackfillOn = false;  // 내 서재를 열 때 밀린 표지 찾기 진행 중
+
+  function cleanCoverUrl(v) {
+    var s = String(v == null ? '' : v).trim();
+    if (!s || s.length > 320) return '';
+    if (!/^https?:\/\//i.test(s)) return '';
+    return s.replace(/^http:\/\//i, 'https://');
+  }
+  function normCoverTitle(s) {
+    return String(s || '').toLowerCase().replace(/[\s:·,.~!?'"“”‘’()\[\]{}<>《》『』「」\-_/\\]/g, '');
+  }
+  function normCoverAuthor(s) {
+    return String(s || '').toLowerCase().replace(/[\s:·,.~()\[\]\-]/g, '');
+  }
+  var COVER_NONBOOK_RE = /(세트|달력|다이어리|플래너|필사|키링|메모지|스티커|퍼즐|포스터|굿즈|엽서|자수|파우치|머그|텀블러|문구)/;
+
+  function scoreCoverItem(b, it, fromIsbn) {
+    if (!it || typeof it !== 'object' || !cleanCoverUrl(it.cover)) return -1e9;
+    var ct = normCoverTitle(it.title), ca = normCoverAuthor(it.author);
+    var wantT = normCoverTitle(b.title), wantA = normCoverAuthor(b.author);
+    var score;
+    if (fromIsbn) {
+      score = 200;   // ISBN으로 찾은 결과는 그 판(edition)이 맞으므로 그대로 씁니다
+    } else {
+      if (!wantT || !ct) return -1e9;
+      if (ct === wantT) score = 100;
+      else if (ct.indexOf(wantT) >= 0 || wantT.indexOf(ct) >= 0) {
+        score = 55 + Math.round(30 * Math.min(ct.length, wantT.length) / Math.max(ct.length, wantT.length));
+      } else return -1e9;
+    }
+    if (wantA && ca) {
+      if (ca.indexOf(wantA) >= 0 || wantA.indexOf(ca) >= 0) score += 35;
+      else score -= 15;
+    }
+    if (COVER_NONBOOK_RE.test(String(it.title || ''))) score -= 30;
+    return score;
+  }
+  function pickCoverItem(b, items, fromIsbn) {
+    var best = null, bestScore = -1e9;
+    (items || []).forEach(function (it) {
+      var sc = scoreCoverItem(b, it, fromIsbn);
+      if (sc > bestScore) { bestScore = sc; best = it; }
+    });
+    if (!best || bestScore < (fromIsbn ? 100 : 40)) return null;
+    return { cover: cleanCoverUrl(best.cover), title: cleanField(best.title, 120), author: cleanField(best.author, 80) };
+  }
+
+  function aladinSearch(q) {
+    return new Promise(function (resolve) {
+      var query = cleanField(q, 120);
+      if (!query || !isRemote()) { resolve([]); return; }
+      var done = false, started = Date.now();
+      function finish(items) {
+        if (done) return;
+        done = true;
+        resolve(Array.isArray(items) ? items : []);
+      }
+      rpc('nw_search_books_start', { p_q: query }).then(function (res) {
+        if (res && res.done) { finish(res.items || []); return; }
+        var rid = res && res.request_id;
+        if (!rid) { finish([]); return; }
+        var tries = 0;
+        (function poll() {
+          if (done) return;
+          if (tries >= 12 || Date.now() - started > 15000) { finish([]); return; }
+          tries += 1;
+          setTimeout(function () {
+            if (done) return;
+            rpc('nw_search_books_result', { p_request_id: rid, p_q: query }).then(function (rr) {
+              if (rr && rr.done) { finish(rr.items || []); return; }
+              poll();
+            }).catch(function () { finish([]); });
+          }, 800);
+        })();
+      }).catch(function () { finish([]); });
+    });
+  }
+
+  /* ISBN → 제목+저자 → 제목 순서로 물어보고, 처음으로 잘 맞는 책의 표지 URL을 돌려줍니다. */
+  function findCustomCover(b) {
+    return new Promise(function (resolve) {
+      if (!b || !isRemote()) { resolve(null); return; }
+      var isbn = isbnDigits(b.isbn);
+      var title = cleanField(b.title, 120), author = cleanField(b.author, 80);
+      var queries = [];
+      if (validIsbn(isbn)) queries.push({ q: isbn, isbn: true });
+      if (author) queries.push({ q: cleanField(title + ' ' + author, 120), isbn: false });
+      queries.push({ q: title, isbn: false });
+      var idx = 0;
+      (function next() {
+        if (idx >= queries.length) { resolve(null); return; }
+        var cur = queries[idx];
+        idx += 1;
+        aladinSearch(cur.q).then(function (items) {
+          var hit = pickCoverItem(b, items, cur.isbn);
+          if (hit && hit.cover) { resolve(hit); return; }
+          next();
+        });
+      })();
+    });
+  }
+
+  function makeCustomCoverImg(book) {
+    var src = cleanCoverUrl(book.cover);
+    var img = document.createElement('img');
+    img.className = 'custom-cover-img';
+    img.alt = '『' + book.title + '』 표지';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.setAttribute('referrerpolicy', 'no-referrer');
+    img.setAttribute('data-cover-src', src);
+    img.addEventListener('load', function () {
+      if (img.getAttribute('data-cover-src') !== src) return;
+      if (img.naturalWidth > 0) {
+        img.classList.add('show');
+        if (img.parentNode && img.parentNode.classList) img.parentNode.classList.add('has-cover');
+      } else if (img.parentNode) img.parentNode.removeChild(img);
+    });
+    img.addEventListener('error', function () {
+      // 실제 표지를 불러오지 못하면 타이포 미니 커버를 그대로 보여 줍니다
+      if (img.parentNode) img.parentNode.removeChild(img);
+      var cur = findCustomByKey(book.key);
+      if (cur && cleanCoverUrl(cur.cover) === src) {
+        cur.cover = '';
+        cur.coverCheckedAt = cur.coverCheckedAt || Date.now();
+        writeCustomBooks();
+        registerCustomBook(cur);
+      }
+    });
+    img.src = src;
+    if (img.complete && img.naturalWidth > 0) img.classList.add('show');
+    return img;
+  }
+
+  function updateCustomCoverDom(book) {
+    if (!book) return;
+    for (var i = 0; i < customCardEls.length; i++) {
+      if (customCardEls[i].book.key !== book.key) continue;
+      var wrap = customCardEls[i].el.querySelector('.cover-wrap');
+      if (!wrap) continue;
+      var old = wrap.querySelector('img.custom-cover-img');
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      if (wrap.classList) wrap.classList.remove('has-cover');
+      if (cleanCoverUrl(book.cover)) wrap.appendChild(makeCustomCoverImg(book));
+    }
+  }
+
+  function fetchCustomCover(b) {
+    if (!b || !b.key || !isRemote()) return Promise.resolve(false);
+    if (coverLookups[b.key]) return Promise.resolve(false);
+    coverLookups[b.key] = 1;
+    var attemptAt = Date.now();
+    return findCustomCover(b).then(function (hit) {
+      delete coverLookups[b.key];
+      var cur = findCustomByKey(b.key);
+      if (!cur) return false;    // 찾는 사이에 삭제된 책
+      cur.coverCheckedAt = attemptAt;
+      if (hit && hit.cover) cur.cover = hit.cover;
+      writeCustomBooks();
+      registerCustomBook(cur);
+      updateCustomCoverDom(cur);
+      return !!cur.cover;
+    }, function () {
+      delete coverLookups[b.key];
+      return false;
+    });
+  }
+
+  /* 예전에 저장된(표지 없는) 직접 추가 책도 내 서재를 열 때 한 번만 찾아 채웁니다. */
+  function backfillCustomCovers() {
+    if (coverBackfillOn || !state.shelfOnly || !isRemote()) return;
+    var todo = state.customBooks.filter(function (b) { return !cleanCoverUrl(b.cover) && !b.coverCheckedAt; });
+    if (!todo.length) return;
+    coverBackfillOn = true;
+    (function next(i) {
+      if (i >= todo.length) { coverBackfillOn = false; return; }
+      var b = todo[i];
+      if (!findCustomByKey(b.key)) { next(i + 1); return; }
+      fetchCustomCover(b).then(function () { next(i + 1); });
+    })(0);
+  }
   function findCustom(id) {
     for (var i = 0; i < state.customBooks.length; i++) if (state.customBooks[i].id === id) return state.customBooks[i];
     return null;
@@ -805,7 +994,7 @@
   }
   function registerCustomBook(b) {
     BOOKS[b.key] = {
-      key: b.key, title: b.title, author: b.author, cover: '',
+      key: b.key, title: b.title, author: b.author, cover: cleanCoverUrl(b.cover),
       text: [b.title, b.author, b.publisher, b.memo, b.isbn].join(' '), custom: true
     };
   }
@@ -819,7 +1008,7 @@
       return;
     }
     writeJSON(KEYS.customBooks, state.customBooks.map(function (b) {
-      return { id: b.id, title: b.title, author: b.author, publisher: b.publisher, isbn: b.isbn, memo: b.memo, addedAt: b.addedAt, updatedAt: b.updatedAt };
+      return { id: b.id, title: b.title, author: b.author, publisher: b.publisher, isbn: b.isbn, memo: b.memo, cover: cleanCoverUrl(b.cover), coverCheckedAt: Number(b.coverCheckedAt) || 0, addedAt: b.addedAt, updatedAt: b.updatedAt };
     }));
   }
   function newCustomId() {
@@ -862,6 +1051,7 @@
     cov.appendChild(el('span', 'cc-title', b.title));
     if (b.author) cov.appendChild(el('span', 'cc-author', b.author));
     cw.appendChild(cov);
+    if (cleanCoverUrl(b.cover)) cw.appendChild(makeCustomCoverImg(b));
     art.appendChild(cw);
 
     var body = el('div', 'card-body');
@@ -990,12 +1180,15 @@
     };
     var editing = state.editingId ? findCustom(state.editingId) : null;
     if (editing) {
+      var prevTitle = editing.title, prevAuthor = editing.author, prevIsbn = editing.isbn;
+      var queryChanged = (prevTitle !== fields.title || prevAuthor !== fields.author || prevIsbn !== fields.isbn);
       editing.title = fields.title;
       editing.author = fields.author;
       editing.publisher = fields.publisher;
       editing.isbn = fields.isbn;
       editing.memo = fields.memo;
       editing.updatedAt = now;
+      if (queryChanged) { editing.cover = ''; editing.coverCheckedAt = 0; }   // 제목·저자·ISBN이 바뀌면 표지를 다시 찾습니다
       if (!editing.addedAt) editing.addedAt = now;
       registerCustomBook(editing);
       delete resolvedIsbnTitles[editing.key];
@@ -1009,6 +1202,7 @@
       paintCustomAvail();
       apply();
       toast('책 정보를 수정했어요');
+      if (queryChanged || (!editing.cover && !editing.coverCheckedAt)) fetchCustomCover(editing);
       return;
     }
     var cb = { id: newCustomId(), key: '', title: fields.title, author: fields.author, publisher: fields.publisher, isbn: fields.isbn, memo: fields.memo, addedAt: now, updatedAt: now };
@@ -1031,6 +1225,7 @@
     paintCustomAvail();
     apply();
     toast('내 서재에 책을 추가했어요 (' + shelfTotal() + '권)');
+    fetchCustomCover(cb);   // 저장하자마자 실제 책 표지를 찾아 카드에 끼웁니다
   }
 
   function deleteCustomBook(id) {
@@ -2105,6 +2300,7 @@
     $('shelfToggle').addEventListener('click', function () {
       state.shelfOnly = !state.shelfOnly;
       apply();
+      if (state.shelfOnly) backfillCustomCovers();   // 예전에 저장된 표지 없는 책 한 번만 채우기
       if (state.shelfOnly && shelfTotal() === 0) toast('아직 내 서재가 비어 있어요. 책 카드의 ♥ 내 서재 담기나 + 책 직접 추가로 담아 보세요.');
     });
     $('libAvailToggle').addEventListener('click', function () {

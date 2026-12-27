@@ -535,8 +535,11 @@ body.sheet-open .toast.show{transform:translate(-50%,0)}
 .custom-section .part-head{border-bottom-color:var(--accent-line)}
 .custom-section .part-badge{background:#9c4457}
 .card.custom{--accent:#9c4457;--accent-soft:#fbeef1;--accent-line:#eec4ce;border-top-color:#9c4457}
-.card.custom .cover-wrap{background:linear-gradient(160deg,#fbeef1,#fff8f9)}
-.custom-cover{position:relative;width:120px;height:170px;max-width:100%;border-radius:5px 10px 10px 5px;background:linear-gradient(150deg,#a54e62 0%,#7c3347 58%,#56202f 100%);color:#fff8ec;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 12px 14px 18px;text-align:center;box-shadow:0 9px 18px -6px rgba(80,30,44,.5),inset 6px 0 0 rgba(255,255,255,.16);overflow:hidden}
+.card.custom .cover-wrap{background:linear-gradient(160deg,#fbeef1,#fff8f9);position:relative}
+.custom-cover-img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:170px;width:auto;max-width:calc(100% - 24px);max-height:calc(100% - 20px);object-fit:contain;border-radius:4px;box-shadow:0 6px 16px rgba(30,30,60,.22);opacity:0;transition:opacity .28s ease;pointer-events:none}
+.custom-cover-img.show{opacity:1}
+.custom-cover{position:relative;width:120px;height:170px;max-width:100%;border-radius:5px 10px 10px 5px;background:linear-gradient(150deg,#a54e62 0%,#7c3347 58%,#56202f 100%);color:#fff8ec;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 12px 14px 18px;text-align:center;box-shadow:0 9px 18px -6px rgba(80,30,44,.5),inset 6px 0 0 rgba(255,255,255,.16);overflow:hidden;transition:opacity .28s ease}
+.card.custom .cover-wrap.has-cover .custom-cover{opacity:0}
 .custom-cover:before{content:"";position:absolute;left:10px;top:0;bottom:0;width:1px;background:rgba(255,255,255,.28)}
 .custom-cover .cc-kicker{font-size:9px;font-weight:800;letter-spacing:.14em;opacity:.85}
 .custom-cover .cc-title{font-size:14px;font-weight:800;line-height:1.28;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
@@ -593,6 +596,7 @@ body.sheet-open .toast.show{transform:translate(-50%,0)}
   .custom-cover .cc-kicker{font-size:8px}
   .custom-cover .cc-title{font-size:12.4px;-webkit-line-clamp:3}
   .custom-cover .cc-author{font-size:9px}
+  .custom-cover-img{height:136px}
   .custom-acts-row .cact{font-size:10.5px;padding:4px 3px}
   .bf-row{flex-direction:column;gap:0}
 }
@@ -4329,6 +4333,6 @@ body.sheet-open .toast.show{transform:translate(-50%,0)}
 
 <script>window.__MB_META = {"all": {"rec": 76, "intro": 61, "chall": 15, "excl": "수학 25권 · 과학 26권"}, "math": {"rec": 15, "intro": 8, "chall": 7, "excl": "수학 25권"}, "science": {"rec": 16, "intro": 10, "chall": 6, "excl": "과학 26권"}, "m100": {"rec": 14, "intro": 12, "chall": 2, "excl": "제외 없음"}, "chk": {"rec": 31, "intro": 31, "chall": 0, "excl": "제외 없음"}};</script>
 <script src="libraries-kr.js?v=1" defer></script>
-<script src="app.js?v=5" defer></script>
+<script src="app.js?v=6" defer></script>
 </body>
 </html>
