@@ -16,7 +16,7 @@
   var KEYS = {
     shelf: PREFIX + 'shelf',        // 내 서재에 담은 책 key 목록
     libFavs: PREFIX + 'libFavs',    // 즐겨찾기 도서관 key 목록
-    lib: PREFIX + 'lib',            // 내 동네 도서관 key
+    lib: PREFIX + 'lib',            // 우리동네 도서관 key
     avail: PREFIX + 'avail'         // 도서관 대출 가능 캐시 { libKey: { bookKey: {a,n,t} } }
   };
   var AVAIL_TTL = 6 * 60 * 60 * 1000;  // 6시간
@@ -709,7 +709,7 @@
   }
 
   /* ============================================================
-     8. 내 동네 도서관 바 · 즐겨찾기
+     8. 우리동네 도서관 바 · 즐겨찾기
      ============================================================ */
   function renderLibFavs() {
     var box = $('libFavs');
@@ -726,7 +726,12 @@
       if (String(info.closed || '').trim() && isLibraryClosedToday(info.closed)) {
         b.appendChild(el('span', 'fc-closed', '오늘 휴관'));
       }
-      b.addEventListener('click', function () { selectLibrary(key); });
+      b.title = state.libKey === key ? '다시 누르면 선택 해제' : info.name + ' 우리동네 도서관으로 선택';
+      b.setAttribute('aria-pressed', state.libKey === key ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        if (state.libKey === key) clearLibrary();   // 이미 고른 도서관 칩을 다시 누르면 선택 해제
+        else selectLibrary(key);
+      });
       box.appendChild(b);
     });
   }
@@ -756,6 +761,8 @@
         closedEl.hidden = true;
       }
     }
+    var clearBtn = $('libClearBtn');
+    if (clearBtn) clearBtn.hidden = !info;
     renderLibFavs();
     $('shelfCount').textContent = String(state.shelf.length);
     $('libAvailToggle').setAttribute('aria-pressed', state.availOnly ? 'true' : 'false');
@@ -810,7 +817,32 @@
     apply();
     if (state.availOnly && live) runAvailLookup();
     else if (!state.availOnly) setStatus('');
-    toast('「' + info.name + '」을 내 동네 도서관으로 정했어요');
+    toast('「' + info.name + '」을 우리동네 도서관으로 정했어요');
+  }
+
+  /* 선택 해제 — 우리동네 도서관을 '고르기 전' 상태로 되돌립니다.
+     즐겨찾기(mb.v1.libFavs)와 내 서재(mb.v1.shelf)는 그대로 둡니다. */
+  function clearLibrary() {
+    if (!state.libKey) return;
+    var prev = libInfo(state.libKey);
+    var wasAvailOnly = state.availOnly;
+    state.availRunSeq += 1;          // 진행 중이던 대출가능 확인은 멈춥니다
+    state.availRunning = false;
+    state.libKey = null;
+    state.avail = {};                // 이전 도서관 대출 배지·캐시가 섞이지 않게 비웁니다
+    try { localStorage.removeItem(KEYS.lib); } catch (e) {}
+    try { localStorage.removeItem(KEYS.avail); } catch (e) {}
+    state.availOnly = false;         // 도서관 대출 가능만 보기도 함께 끕니다
+    state.pendingLoanKey = null;
+    state.pendingFilter = false;
+    if ($('libPicker') && !$('libPicker').hidden) closeSheet('picker');
+    setStatus('');
+    updateLibBar();
+    paintCardAvail();
+    apply();
+    toast(wasAvailOnly
+      ? '도서관 선택을 해제했어요 · ‘도서관 대출 가능만 보기’도 함께 꺼졌어요'
+      : (prev ? '「' + prev.name + '」 선택을 해제했어요' : '도서관 선택을 해제했어요'));
   }
 
   /* ============================================================
@@ -898,6 +930,13 @@
     list.innerHTML = '';
     var q = state.pickQuery.trim().toLowerCase();
 
+    var curBar = $('libCurBar'), curBarName = $('libCurBarName');
+    if (curBar && curBarName) {
+      var curInfo = state.libKey ? libInfo(state.libKey) : null;
+      curBar.hidden = !curInfo;
+      curBarName.textContent = curInfo ? curInfo.name : '';
+    }
+
     if (!q && state.pickRegion === '전체') {
       list.appendChild(el('p', 'lib-msg pick-empty',
         '도서관 이름이나 동네(예: 수성, 범어, 정독, 해운대)를 입력하면 전국 공공도서관 ' + KR_LIBS.length.toLocaleString('ko-KR') + '곳 중에서 찾아 고를 수 있어요. 별(★)을 누르면 즐겨찾기에 담겨요.'));
@@ -947,8 +986,9 @@
       go.type = 'button';
       go.className = 'lib-go ' + (chosen ? 'on-go' : (live ? 'live-go' : ''));
       go.textContent = chosen ? '선택됨' : '선택';
-      go.setAttribute('aria-label', info.name + ' 내 동네 도서관으로 선택');
+      go.setAttribute('aria-label', chosen ? info.name + ' 선택 해제' : info.name + ' 우리동네 도서관으로 선택');
       go.addEventListener('click', function () {
+        if (chosen) { clearLibrary(); return; }   // 이미 고른 도서관의 '선택됨'을 다시 누르면 해제
         closeSheet('picker');
         selectLibrary(info.key);
       });
@@ -1597,6 +1637,10 @@
     /* 도서관 바 */
     $('libPickBtn').addEventListener('click', openPicker);
     $('libCurrent').addEventListener('click', openPicker);
+    var libClearBtn = $('libClearBtn');
+    if (libClearBtn) libClearBtn.addEventListener('click', function () { clearLibrary(); });
+    var libPickerClear = $('libPickerClear');
+    if (libPickerClear) libPickerClear.addEventListener('click', function () { clearLibrary(); });
     $('shelfToggle').addEventListener('click', function () {
       state.shelfOnly = !state.shelfOnly;
       apply();

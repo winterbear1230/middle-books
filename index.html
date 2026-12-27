@@ -377,10 +377,11 @@ footer p{margin:0 0 4px}
 }
 
 /* ===== 우리동네 책찾기 — 도서관 바 ===== */
-.libbar{background:linear-gradient(180deg,#fffdf8,#f9f6ef);border-bottom:1px solid var(--line)}
+.libbar{background:linear-gradient(180deg,#eef5fb 0%,#e3eff7 100%);border-bottom:1px solid #c9ddea;border-top:1px solid #d7e6f0}
 .libbar-inner{max-width:1200px;margin:0 auto;padding:10px 16px 10px;display:flex;flex-direction:column;gap:7px}
 .libbar-main{display:flex;align-items:center;gap:7px 8px;flex-wrap:wrap}
-.libbar-label{font-size:12px;font-weight:800;color:var(--gold-ink);white-space:nowrap}
+.libbar-cur{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;max-width:100%}
+.libbar-label{font-size:12px;font-weight:800;color:#1d4f78;white-space:nowrap}
 .lib-current{display:inline-flex;align-items:center;gap:4px 8px;flex-wrap:wrap;min-height:36px;padding:5px 12px;border-radius:12px;border:1.5px solid #dcc48f;background:#fff;color:var(--ink);text-align:left;max-width:100%;line-height:1.25}
 .lib-current:hover{border-color:var(--gold)}
 .lib-current .lc-name{font-size:13.5px;font-weight:800}
@@ -389,6 +390,14 @@ footer p{margin:0 0 4px}
 .lib-current.is-empty{border-style:dashed;border-color:#d9c9a6;background:#fffdf7}
 .lib-current.is-empty .lc-name{color:var(--sub)}
 .lib-pick{min-height:36px;padding:5px 13px;border-radius:11px;background:var(--gold);border:1px solid #b08a36;color:#2a1e05;font-size:12.5px;font-weight:800;white-space:nowrap}
+.lib-clear{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:5px 10px;border-radius:11px;border:1.5px solid #e2c7c0;background:#fff6f4;color:#9a3a2b;font-size:12px;font-weight:800;white-space:nowrap;flex:none}
+.lib-clear:hover{background:#fdece8;border-color:#d8a69a}
+.lib-clear[hidden]{display:none}
+.lib-curbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 10px;padding:8px 10px;border-radius:12px;background:#f7f2e7;border:1px solid #e6d9bd}
+.lib-curbar[hidden]{display:none}
+.lib-curbar .lcb-now{flex:1 1 auto;min-width:0;font-size:12px;font-weight:700;color:var(--ink);line-height:1.35;word-break:keep-all}
+.lib-curbar .lib-clear-sheet{flex:none;min-height:32px;padding:4px 10px;border-radius:9px;border:1.5px solid #d9a79b;background:#fff;color:#9a3a2b;font-size:11.5px;font-weight:800;white-space:nowrap}
+.lib-curbar .lib-clear-sheet:hover{background:#fdece8}
 .lib-pick:hover{filter:brightness(1.05)}
 .libbar-toggles{display:flex;gap:6px;flex-wrap:wrap}
 .lib-toggle{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:4px 11px;border-radius:999px;border:1.5px solid #c9d6e4;background:#fff;color:var(--navy);font-size:12px;font-weight:800;white-space:nowrap}
@@ -518,7 +527,9 @@ body.sheet-open .toast.show{transform:translate(-50%,0)}
   .libbar-label{font-size:11px;order:1}
   .libbar-main{flex-wrap:wrap;gap:6px}
   .lib-pick{order:2;margin-left:auto;min-height:30px;padding:3px 10px;font-size:11.5px;flex:none}
-  .lib-current{order:3;flex:1 1 100%;min-height:34px;padding:4px 9px}
+  .libbar-cur{order:3;flex:1 1 100%;display:flex;flex-wrap:nowrap;align-items:stretch;gap:6px;min-width:0}
+  .lib-current{flex:1 1 auto;min-width:0;min-height:34px;padding:4px 9px}
+  .lib-clear{flex:none;min-height:34px;padding:4px 8px;font-size:11px}
   .lib-toggle{font-size:11.4px;padding:4px 9px;min-height:31px}
   .card-acts{flex-direction:column;gap:4px;padding-top:7px}
   .cact{width:100%;min-height:28px;padding:4px 6px;font-size:11px}
@@ -532,10 +543,15 @@ body.sheet-open .toast.show{transform:translate(-50%,0)}
 }
 
 @media (prefers-color-scheme: dark){
-  .libbar{background:linear-gradient(180deg,#1c1e29,#181a23)}
+  .libbar{background:linear-gradient(180deg,#1c2b3b 0%,#172432 100%);border-bottom-color:#2f465a;border-top-color:#243746}
   .lib-current{background:var(--card);border-color:#5a4c2c}
   .lib-current.is-empty{background:#1f212c}
   .libbar-label{color:var(--gold-ink)}
+  .lib-clear{background:#3a2229;border-color:#5a3540;color:#e79aac}
+  .lib-clear:hover{background:#452a32}
+  .lib-curbar{background:#222532;border-color:#3b4054}
+  .lib-curbar .lcb-now{color:var(--ink)}
+  .lib-curbar .lib-clear-sheet{background:#3a2229;border-color:#5a3540;color:#e79aac}
   .lib-toggle{background:var(--card);border-color:#3b4762;color:#bcd4ee}
   .lib-toggle .n{background:#252b3a;color:#bcd4ee}
   .lib-toggle.shelf-toggle{border-color:#5a3540;color:#e79aac}
@@ -605,15 +621,18 @@ body.sheet-open .toast.show{transform:translate(-50%,0)}
   </div>
 </header>
 
-<section class="libbar" aria-label="내 동네 도서관과 도서관 대출 조회">
+<section class="libbar" aria-label="우리동네 도서관과 도서관 대출 조회">
   <div class="libbar-inner">
     <div class="libbar-main">
-      <span class="libbar-label">🏛 내 동네 도서관</span>
-      <button type="button" class="lib-current is-empty" id="libCurrent" aria-haspopup="dialog" aria-label="내 동네 도서관 바꾸기">
-        <span class="lc-name" id="libCurrentName">도서관을 골라 주세요</span>
-        <span class="lc-sub" id="libCurrentSub">전국 공공도서관 1,355곳 · 실시간 대출 조회 344곳</span>
-        <span class="lc-closed" id="libCurrentClosed" hidden></span>
-      </button>
+      <span class="libbar-label">🏛 우리동네 도서관</span>
+      <div class="libbar-cur">
+        <button type="button" class="lib-current is-empty" id="libCurrent" aria-haspopup="dialog" aria-label="우리동네 도서관 바꾸기">
+          <span class="lc-name" id="libCurrentName">도서관을 골라 주세요</span>
+          <span class="lc-sub" id="libCurrentSub">전국 공공도서관 1,355곳 · 실시간 대출 조회 344곳</span>
+          <span class="lc-closed" id="libCurrentClosed" hidden></span>
+        </button>
+        <button type="button" class="lib-clear" id="libClearBtn" hidden aria-label="우리동네 도서관 선택 해제">✕ 선택 해제</button>
+      </div>
       <button type="button" class="lib-pick" id="libPickBtn">🏛 도서관 선택 · 변경</button>
     </div>
     <div class="libbar-toggles">
@@ -4167,10 +4186,14 @@ body.sheet-open .toast.show{transform:translate(-50%,0)}
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="libPickerTitle">
     <div class="sheet-grip"></div>
     <div class="sheet-head">
-      <h2 id="libPickerTitle">🏛 내 동네 도서관 찾기</h2>
+      <h2 id="libPickerTitle">🏛 우리동네 도서관 찾기</h2>
       <button type="button" class="sheet-close" data-close="picker" aria-label="도서관 찾기 닫기">✕</button>
     </div>
     <div class="sheet-body">
+      <div class="lib-curbar" id="libCurBar" hidden>
+        <span class="lcb-now">지금 선택: <b id="libCurBarName"></b></span>
+        <button type="button" class="lib-clear-sheet" id="libPickerClear">선택 해제 (도서관 안 고르기)</button>
+      </div>
       <p class="lib-hint" id="libPickerHint">전국 공공도서관 <b id="libTotalCount">1,355</b>곳 중에서 이름·지역·구·군으로 찾아 고르세요. 별(★)을 누르면 즐겨찾기에 담깁니다. (이 기기에만 저장)</p>
       <div class="lib-search"><input id="libQuery" type="search" placeholder="도서관 이름, 지역, 구·군 검색 (예: 수성, 범어, 정독, 해운대)" aria-label="도서관 찾기" autocomplete="off" /></div>
       <div class="lib-regions" id="libRegions"></div>
@@ -4195,6 +4218,6 @@ body.sheet-open .toast.show{transform:translate(-50%,0)}
 
 <script>window.__MB_META = {"all": {"rec": 76, "intro": 61, "chall": 15, "excl": "수학 25권 · 과학 26권"}, "math": {"rec": 15, "intro": 8, "chall": 7, "excl": "수학 25권"}, "science": {"rec": 16, "intro": 10, "chall": 6, "excl": "과학 26권"}, "m100": {"rec": 14, "intro": 12, "chall": 2, "excl": "제외 없음"}, "chk": {"rec": 31, "intro": 31, "chall": 0, "excl": "제외 없음"}};</script>
 <script src="libraries-kr.js?v=1" defer></script>
-<script src="app.js?v=1" defer></script>
+<script src="app.js?v=2" defer></script>
 </body>
 </html>
