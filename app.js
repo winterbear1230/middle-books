@@ -464,6 +464,7 @@
       title: tEl ? tEl.textContent.trim() : '',
       author: aEl ? aEl.textContent.trim() : '',
       cover: img ? img.getAttribute('src') : '',
+      isbn: c.dataset.isbn || '',
       text: (tEl ? tEl.textContent.trim() : '') + ' ' + (aEl ? aEl.textContent.trim() : '')
     };
   });
@@ -613,7 +614,8 @@
 
   function passesBase(c, toks) {
     var groupOk = state.group === 'all' || c.dataset.group === state.group;
-    var partOk = state.part === 'all' || c.dataset.partKey === state.part;
+    var partOk = state.part === 'all' || c.dataset.partKey === state.part
+      || !!(c.dataset.parts && (' ' + c.dataset.parts + ' ').indexOf(' ' + state.part + ' ') >= 0);
     var recOk = !state.rec || c.dataset.rec === '1';
     var seasonOk = state.season === 'all' || c.dataset.season === state.season;
     var shelfOk = !state.shelfOnly || state.shelf.indexOf(c.dataset.key) >= 0;
@@ -637,10 +639,21 @@
       var on = x.dataset.group === g;
       x.classList.toggle('active', on);
       x.setAttribute('aria-selected', on ? 'true' : 'false');
+      if (on) scrollTabIntoView(x);
     });
     state.group = g;
     state.part = 'all';
     state.season = 'all';
+  }
+
+  /* 모바일 가로 스크롤 탭 바에서 고른 탭이 가운데 보이도록 (페이지 세로 스크롤은 건드리지 않음) */
+  function scrollTabIntoView(tabEl) {
+    var bar = tabEl && tabEl.parentElement;
+    if (!bar || bar.scrollWidth <= bar.clientWidth + 2) return;
+    var target = tabEl.offsetLeft - (bar.clientWidth - tabEl.offsetWidth) / 2;
+    target = Math.max(0, Math.min(target, bar.scrollWidth - bar.clientWidth));
+    if (bar.scrollTo) { try { bar.scrollTo({ left: target, behavior: 'smooth' }); return; } catch (e) { } }
+    bar.scrollLeft = target;
   }
 
   function apply() {
@@ -671,7 +684,9 @@
 
     chipGroups.forEach(function (g) {
       if (g.hasAttribute('data-season-group')) return;
-      var show = state.group === 'all' || state.group === g.dataset.group;
+      // 물꼬방 주제 칩은 물꼬방 탭에서만 (전체 탭의 칩 줄이 길어지지 않도록)
+      var only = g.hasAttribute('data-only-group');
+      var show = only ? (state.group === g.dataset.group) : (state.group === 'all' || state.group === g.dataset.group);
       g.classList.toggle('hidden', !show);
     });
     seasonGroups.forEach(function (g) {
@@ -697,9 +712,10 @@
     exclBlocks.forEach(function (b) {
       b.classList.toggle('hidden', !(state.group === 'all' || state.group === b.dataset.exclBlock));
     });
-    exclPanel.classList.toggle('hidden', state.shelfOnly || state.group === 'm100' || state.group === 'chk');
+    exclPanel.classList.toggle('hidden', state.shelfOnly || state.group === 'm100' || state.group === 'chk' || state.group === 'mulk');
     // '❤️ 내 서재' 보기에서는 추천 요약·제외 메모 박스를 숨겨 직접 추가 버튼과 내 서재 목록이 바로 보이게 합니다
-    if (recPanel) recPanel.classList.toggle('hidden', state.shelfOnly);
+    if (recPanel) recPanel.classList.toggle('hidden', state.shelfOnly || state.group === 'mulk');
+    if (recToggle) recToggle.classList.toggle('hidden', state.group === 'mulk');
     toolbar.classList.toggle('subject-mode', state.group !== 'all');
 
     var m = META[state.group] || { rec: 0, intro: 0, chall: 0, excl: '' };
@@ -2071,7 +2087,7 @@
       copies: {},
       failed: {},
       pending: [],
-      phase: live ? (b.custom && b.isbn ? 'isbn' : 'start') : 'unsupported',
+      phase: live ? ((b.custom || b.isbn) && b.isbn ? 'isbn' : 'start') : 'unsupported',
       chunkTotal: 1,
       chunkDone: 0,
       seq: seq
@@ -2080,8 +2096,8 @@
     renderLibSheet();
     if (!live) return;
 
-    if (b.custom && b.isbn) {
-      // 직접 추가한 책: ISBN을 우선해 정확한 제목을 확인한 뒤 도서관에 묻습니다
+    if ((b.custom || b.isbn) && b.isbn) {
+      // ISBN이 있는 책(직접 추가한 책, 물꼬방 카드): ISBN을 우선해 정확한 제목을 확인한 뒤 도서관에 묻습니다
       resolveIsbnTitle(b).then(function (r) {
         if (!state.lib || state.lib.seq !== seq) return;
         state.lib.items[0].queryTitle = r.title || b.title;

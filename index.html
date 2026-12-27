@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>중학생 추천 도서 2026</title>
-<meta name="description" content="센시오 『생기부 수학 필독서 40』(40권), 『생기부 과학 필독서 40』(42권), 『중학생이 꼭 읽어야 할 추천도서 100』 1~5부 100권, 2026년 겨울 책따세 추천도서 36권, 2026년 여름 책따세 추천도서 38권을 한 곳에 모은 전 256권 통합 목록. 전체·수학·과학·추천도서 100·책따세 탭, 분야·시즌·PART 필터, 검색, ⭐ 중학생 추천 76권, 전국 공공도서관 실시간 대출 조회·내 서재 담기를 제공합니다.">
+<meta name="description" content="센시오 『생기부 수학 필독서 40』(40권), 『생기부 과학 필독서 40』(42권), 『중학생이 꼭 읽어야 할 추천도서 100』 1~5부 100권, 2026년 겨울 책따세 추천도서 36권, 2026년 여름 책따세 추천도서 38권, 2026 물꼬방 추천도서 중등 신규 81권을 한 곳에 모은 전 337권 통합 목록. 전체·수학·과학·추천도서 100·책따세·물꼬방 탭, 분야·시즌·PART·주제 필터, 검색, ⭐ 중학생 추천 76권, 전국 공공도서관 실시간 대출 조회·내 서재 담기를 제공합니다.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#102943">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -726,6 +726,60 @@ body.sheet-open .toast.show{transform:translate(-50%,0)}
   .bf-status.warn{color:#e2c58c}
 }
 
+/* ===== 물꼬방 2026 탭 (2026 신규 노란 음영 중 중등 81권) ===== */
+:root{--mulk:#2f7d5b;--mulk-dark:#1f5c42;--mulk-soft:#e9f5ee;--mulk-line:#c6e3d2}
+.chip-group{flex-wrap:wrap}
+.subject-tab.st-mulk.active{background:linear-gradient(135deg,#1f5c42,#2f8f63)}
+.subject-tab.st-mulk:not(.active) span{color:var(--mulk)}
+.chip.c-mulk.active{background:var(--mulk);border-color:var(--mulk);color:#fff}
+.sd-mulk .sd-badge{background:linear-gradient(135deg,#1f5c42,#2f8f63)}
+.part[data-group="mulk"]{--accent:var(--mulk);--accent-soft:var(--mulk-soft);--accent-line:var(--mulk-line)}
+.card.mulk{--accent:var(--mulk);--accent-soft:var(--mulk-soft);--accent-line:var(--mulk-line)}
+.card.mulk .cover-wrap{background:linear-gradient(160deg,var(--mulk-soft),#fcfefd)}
+.subj-badge.mulk{background:var(--mulk-soft);color:var(--mulk-dark);border:1px solid var(--mulk-line)}
+.card.mulk .diff-badge.lvl{background:var(--mulk-soft);color:var(--mulk-dark);border-color:var(--mulk-line)}
+.card.mulk .tags.mulk-topics{display:flex;flex-wrap:wrap;gap:3px;margin:2px 0 0;color:var(--mulk-dark)}
+.mtag{display:inline-flex;align-items:center;font-size:10.2px;font-weight:700;padding:1.5px 6px;border-radius:6px;background:var(--mulk-soft);color:var(--mulk-dark);border:1px solid var(--mulk-line);white-space:nowrap;line-height:1.35}
+.card.mulk .mulk-story{color:var(--mulk-dark);font-weight:600}
+.card.mulk .mulk-reason{background:#eff8f2;color:#1f4f39;border-left:3px solid var(--mulk)}
+.mulk-cover{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:168px;width:118px;max-width:100%;padding:6px 4px 6px 10px;border-radius:4px;color:#fff;text-align:center;background:linear-gradient(165deg,#2a5c33 0%,#2f7d5b 52%,#86b45f 100%);box-shadow:0 5px 12px rgba(0,0,0,.35);overflow:hidden}
+.mulk-cover:before{content:"";position:absolute;left:6px;top:0;bottom:0;width:3px;background:rgba(255,255,255,.22)}
+.mulk-cover:after{content:"";position:absolute;right:-18px;bottom:-18px;width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.08)}
+.mk-kicker{font-size:9.5px;font-weight:700;letter-spacing:.12em;color:#d6f0e2}
+.mk-name{font-size:19px;font-weight:900;letter-spacing:-.03em;line-height:1.1}
+.mk-count{font-size:9.5px;font-weight:700;color:#e3f6ec;line-height:1.2}
+.mk-count b{display:block;font-size:17px;font-weight:900;line-height:1.1}
+.hstat.hs-mulk b{color:#a9e3c3}
+
+@media (max-width:760px){
+  /* 6개 탭 — 2줄로 깨지지 않고 가로로 부드럽게 스크롤되는 칩 바 */
+  .subject-tabs{width:100%;gap:3px;padding:3px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;justify-content:flex-start}
+  .subject-tab{flex:0 0 auto;justify-content:center;padding:7px 10px;font-size:11.8px;gap:3px}
+  .subject-tab span{font-size:9.8px}
+  .chip-group{flex:none;flex-wrap:nowrap}
+  /* 헤더 미니 커버 5개 — 390px 한 줄에 고르게 */
+  .src-card img{height:92px}
+  .src-chk .chk-cover{height:92px}
+  .src-mulk .mulk-cover{width:100%;height:92px;padding:3px 2px 3px 7px;gap:1px}
+  .src-card .src-cap{font-size:8.4px}
+  .src-card .src-cap small{font-size:7.4px;white-space:normal;line-height:1.12}
+  .mk-kicker{font-size:7.5px;letter-spacing:.06em}
+  .mk-name{font-size:13px}
+  .mk-count{font-size:7.5px}
+  .mk-count b{font-size:12px}
+  .mtag{font-size:9.6px;padding:1px 5px}
+  .card.mulk .tags.mulk-topics{gap:2px}
+  .card.mulk .diff-badge.lvl{font-size:10px;padding:2px 6px}
+}
+
+@media (prefers-color-scheme: dark){
+  :root{--mulk:#7cc79f;--mulk-dark:#b4e6c8;--mulk-soft:#163326;--mulk-line:#2b5a42}
+  .subject-tab.st-mulk.active{background:linear-gradient(135deg,#2a6a4e,#3f9a70)}
+  .chip.c-mulk.active{background:#2f7d5b;border-color:#2f7d5b;color:#fff}
+  .card.mulk .cover-wrap{background:linear-gradient(160deg,#163326,#1b1d27)}
+  .card.mulk .mulk-reason{background:#16301f;color:#c9f0d8}
+}
+
 </style>
 </head>
 <body>
@@ -733,18 +787,20 @@ body.sheet-open .toast.show{transform:translate(-50%,0)}
 <header class="hero">
   <div class="hero-inner">
     <h1>중학생 추천 도서 2026</h1>
-    <div class="hero-src" role="group" aria-label="원서 3권 + 2026 겨울·여름 책따세 — 누르면 해당 탭으로 이동">
+    <div class="hero-src" role="group" aria-label="원서 3권 + 2026 책따세 + 2026 물꼬방 — 누르면 해당 탭으로 이동">
       <button type="button" class="src-card" data-goto="math" aria-label="『생기부 수학 필독서 40』 표지 — 수학 탭으로 이동"><img src="hero/math40.jpg" alt="『생기부 수학 필독서 40』 표지" width="220"><span class="src-cap">생기부 수학 필독서 40<small>수학 40권 · 탭 이동</small></span></button>
       <button type="button" class="src-card" data-goto="science" aria-label="『생기부 과학 필독서 40』 표지 — 과학 탭으로 이동"><img src="hero/science40.jpg" alt="『생기부 과학 필독서 40』 표지" width="220"><span class="src-cap">생기부 과학 필독서 40<small>과학 42권 · 탭 이동</small></span></button>
       <button type="button" class="src-card" data-goto="m100" aria-label="『중학생이 꼭 읽어야 할 추천도서 100』 표지 — 추천도서 100 탭으로 이동"><img src="hero/middle100.jpg" alt="『중학생 추천도서 100』 표지" width="220"><span class="src-cap">중학생 추천도서 100<small>추천도서 100권 · 탭 이동</small></span></button>
       <button type="button" class="src-card src-chk" data-goto="chk" aria-label="2026 책따세 추천도서 74권(겨울 36 + 여름 38) — 책따세 탭으로 이동"><span class="chk-cover" aria-hidden="true"><span class="chk-snow">❄☀</span><span class="chk-kicker">2026</span><span class="chk-name">책따세</span><span class="chk-count">추천도서<b>74</b></span></span><span class="src-cap">2026 책따세<small>추천도서 74 · 탭 이동</small></span></button>
+      <button type="button" class="src-card src-mulk" data-goto="mulk" aria-label="2026 물꼬방 추천도서 중등 신규 81권 — 물꼬방 탭으로 이동"><span class="mulk-cover" aria-hidden="true"><span class="mk-kicker">2026</span><span class="mk-name">물꼬방</span><span class="mk-count">중등 신규<b>81</b></span></span><span class="src-cap">2026 물꼬방<small>중등 신규 81 · 탭 이동</small></span></button>
     </div>
     <div class="hero-stats" aria-label="전체 통계">
-      <span class="hstat">전체 <b>256</b></span>
+      <span class="hstat">전체 <b>337</b></span>
       <span class="hstat hs-math">📐 수학 <b>40</b></span>
       <span class="hstat hs-sci">🔬 과학 <b>42</b></span>
       <span class="hstat hs-m100">📘 추천도서 100 <b>100</b></span>
       <span class="hstat hs-chk">📚 책따세 <b>74</b></span>
+      <span class="hstat hs-mulk">🌿 물꼬방 <b>81</b></span>
       <span class="hstat hs-gold">⭐ 중학생 추천 <b>76</b></span>
     </div>
   </div>
@@ -779,17 +835,18 @@ body.sheet-open .toast.show{transform:translate(-50%,0)}
   <div class="toolbar-inner">
     <div class="top-row">
       <div class="subject-tabs" role="tablist" aria-label="카테고리 선택">
-        <button type="button" class="subject-tab st-all active" data-group="all" role="tab" aria-selected="true">전체 <span>256권</span></button>
+        <button type="button" class="subject-tab st-all active" data-group="all" role="tab" aria-selected="true">전체 <span>337권</span></button>
         <button type="button" class="subject-tab st-math" data-group="math" role="tab" aria-selected="false">📐 수학 <span>40권</span></button>
         <button type="button" class="subject-tab st-sci" data-group="science" role="tab" aria-selected="false">🔬 과학 <span>42권</span></button>
         <button type="button" class="subject-tab st-m100" data-group="m100" role="tab" aria-selected="false"><span class="tab-long">📘 추천도서 100</span><span class="tab-short">📘 추천 100</span> <span>100권</span></button>
         <button type="button" class="subject-tab st-chk" data-group="chk" role="tab" aria-selected="false">📚 책따세 <span>74권</span></button>
+        <button type="button" class="subject-tab st-mulk" data-group="mulk" role="tab" aria-selected="false">🌿 물꼬방 <span>81권</span></button>
       </div>
       <div class="tools">
         <button type="button" id="recToggle" class="rec-toggle" aria-pressed="false" aria-label="중학생 추천만 보기"><span>⭐</span><span class="rec-long">중학생 추천만 보기</span><span class="rec-short">중학생</span><span class="n" id="recToggleN">76</span></button>
         <label class="search"><input id="searchInput" type="search" placeholder="제목·저자·출판사·소개 검색" autocomplete="off" aria-label="검색"><span class="ico">🔍</span></label>
       </div>
-      <div class="result-count" id="resultCount"><b>256</b>권 표시 중</div>
+      <div class="result-count" id="resultCount"><b>337</b>권 표시 중</div>
     </div>
     <div class="second-row">
       <div class="part-chips" id="partChips" role="group" aria-label="PART·컬렉션 필터">
@@ -825,6 +882,30 @@ body.sheet-open .toast.show{transform:translate(-50%,0)}
 <button type="button" class="chip c-chk" data-part="chk-2" aria-pressed="false"><span class="pc-part">책따세 </span>인문사회 <span class="cnt">23</span></button>
 <button type="button" class="chip c-chk" data-part="chk-3" aria-pressed="false"><span class="pc-part">책따세 </span>과학 <span class="cnt">19</span></button>
 <button type="button" class="chip c-chk" data-part="chk-4" aria-pressed="false"><span class="pc-part">책따세 </span>예술 <span class="cnt">15</span></button>
+</span>
+<span class="chip-group" data-group="mulk" data-only-group><span class="group-label">🌿 물꼬방 주제</span>
+<button type="button" class="chip c-mulk" data-part="mulk-1" aria-pressed="false">책대화(중) <span class="cnt">8</span></button>
+<button type="button" class="chip c-mulk" data-part="mulk-2" aria-pressed="false">책대화(고) <span class="cnt">7</span></button>
+<button type="button" class="chip c-mulk" data-part="mulk-3" aria-pressed="false">웬만(중) <span class="cnt">24</span></button>
+<button type="button" class="chip c-mulk" data-part="mulk-4" aria-pressed="false">웬만(고) <span class="cnt">6</span></button>
+<button type="button" class="chip c-mulk" data-part="mulk-5" aria-pressed="false">학교(중) <span class="cnt">9</span></button>
+<button type="button" class="chip c-mulk" data-part="mulk-6" aria-pressed="false">단편(중) <span class="cnt">6</span></button>
+<button type="button" class="chip c-mulk" data-part="mulk-7" aria-pressed="false">단편(고) <span class="cnt">5</span></button>
+<button type="button" class="chip c-mulk" data-part="mulk-8" aria-pressed="false">인터뷰 <span class="cnt">3</span></button>
+<button type="button" class="chip c-mulk" data-part="mulk-9" aria-pressed="false">관계 <span class="cnt">11</span></button>
+<button type="button" class="chip c-mulk" data-part="mulk-10" aria-pressed="false">성과 사랑 <span class="cnt">1</span></button>
+<button type="button" class="chip c-mulk" data-part="mulk-11" aria-pressed="false">인권 <span class="cnt">4</span></button>
+<button type="button" class="chip c-mulk" data-part="mulk-12" aria-pressed="false">역사 <span class="cnt">1</span></button>
+<button type="button" class="chip c-mulk" data-part="mulk-13" aria-pressed="false">노동 <span class="cnt">3</span></button>
+<button type="button" class="chip c-mulk" data-part="mulk-14" aria-pressed="false">경제 <span class="cnt">5</span></button>
+<button type="button" class="chip c-mulk" data-part="mulk-15" aria-pressed="false">몸과 마음 <span class="cnt">2</span></button>
+<button type="button" class="chip c-mulk" data-part="mulk-16" aria-pressed="false">평화 <span class="cnt">2</span></button>
+<button type="button" class="chip c-mulk" data-part="mulk-17" aria-pressed="false">기후환경생태 <span class="cnt">6</span></button>
+<button type="button" class="chip c-mulk" data-part="mulk-18" aria-pressed="false">언론미디어 <span class="cnt">4</span></button>
+<button type="button" class="chip c-mulk" data-part="mulk-19" aria-pressed="false">사회문제 <span class="cnt">5</span></button>
+<button type="button" class="chip c-mulk" data-part="mulk-20" aria-pressed="false">자연과학 <span class="cnt">3</span></button>
+<button type="button" class="chip c-mulk" data-part="mulk-21" aria-pressed="false">예술철학 <span class="cnt">2</span></button>
+<button type="button" class="chip c-mulk" data-part="mulk-22" aria-pressed="false">언어 <span class="cnt">7</span></button>
 </span>
       </div>
     </div>
@@ -4306,6 +4387,1077 @@ body.sheet-open .toast.show{transform:translate(-50%,0)}
   </div>
 </section>
 
+<div class="subject-divider sd-mulk" data-divider="mulk">
+  <span class="sd-line"></span>
+  <span class="sd-badge">🌿 물꼬방 <small>81권</small></span>
+  <span class="sd-line"></span>
+  <p class="sd-cap">2026 물꼬방 추천 도서 목록 · 전국국어교사모임 독서교육분과 — 2026년 새로 추가된 노란 음영 도서 중 중등 81권(주제 시트 22개 · 기존 256권과 겹친 3권 제외) · 위의 주제 칩으로 시트별 모아 보기 · 표지 알라딘</p>
+</div>
+<section class="part" data-group="mulk" data-part="0" data-part-key="mulk-0" id="part-mulk-0">
+  <div class="part-head">
+    <span class="part-badge">🌿 물꼬방</span>
+    <div class="part-title-wrap"><h2>물꼬방 2026 중등 신규 <span class="part-count">81권</span></h2><p class="part-sub">2026년 노란 음영(신규 추가) 중등 도서 — 책대화·웬만·학교·단편·인터뷰·관계·성과 사랑·인권·역사·노동·경제·몸과 마음·평화·기후환경생태·언론미디어·사회문제·자연과학·예술철학·언어 주제</p></div>
+    <span class="part-tag">🌿 물꼬방</span>
+  </div>
+  <div class="grid">
+<article class="card mulk" data-group="mulk" data-part="1" data-part-key="mulk-1" data-parts="mulk-1 mulk-3 mulk-6" data-rec="0" data-level="중1" data-key="W001" data-isbn="9791171714551" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 가시 인간이 지구를 구한다 가시 인간이 지구를 구한다 가시 인간이 지구를 구한다 남유하 지음 남유하 위즈덤하우스 위즈덤하우스 2025.07.18 2025 중1 중1 청소년소설 청소년소설 책대화(중) 웬만(중) 단편(중) 지구를 멸망하게 만들 수 있는 블랙 버블이 지구를 향해 다가온다. 몸에 가시가 돋아난 인간만이 블랙 버블을 소멸시켜 지구를 구할 수 있다. &quot;당신이 가시 인간이라면, 지구를 구하겠습니까?&quot;라는 질문을 던진다. 중심의 한 축이 &#x27;연애&#x27;라 아이들이 매우 몰입해 읽는다. 9791171714551 w001 01">
+  <div class="cover-wrap"><img class="cover" src="covers/W001.jpg" alt="『가시 인간이 지구를 구한다』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">01</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중1">중1</span></div>
+    <h3 class="title">가시 인간이 지구를 구한다</h3>
+    
+    <p class="meta"><span class="author">남유하 지음</span><br><span class="pub">위즈덤하우스 · 2025.07.18</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">책대화(중)</span><span class="mtag">웬만(중)</span><span class="mtag">단편(중)</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>지구를 멸망하게 만들 수 있는 블랙 버블이 지구를 향해 다가온다. 몸에 가시가 돋아난 인간만이 블랙 버블을 소멸시켜 지구를 구할 수 있다. &quot;당신이 가시 인간이라면, 지구를 구하겠습니까?&quot;라는 질문을 던진다. 중심의 한 축이 &#x27;연애&#x27;라 아이들이 매우 몰입해 읽는다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『가시 인간이 지구를 구한다』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『가시 인간이 지구를 구한다』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="1" data-part-key="mulk-1" data-parts="mulk-1 mulk-3 mulk-5" data-rec="0" data-level="중1" data-key="W002" data-isbn="9791171714360" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 비스킷 2 비스킷 2 비스킷 2 김선미 지음 김선미 위즈덤하우스 위즈덤하우스 2025.06.04 2025 중1 중1 청소년소설 청소년소설 책대화(중) 웬만(중) 학교(중) 소외 당한 사람은 존재감이 희미해지다 못해 투명해져 세상에서 사라지고 만다. &#x27;사라지기 직전&#x27;의 대상을 소리로 발견하는 능력이 있는 주인공이 등장한다. 따돌림 외에도 딥페이크를 소재로 하고 있어 현실 사회의 문제를 다각도로 생각하게 한다. 9791171714360 w002 02">
+  <div class="cover-wrap"><img class="cover" src="covers/W002.jpg" alt="『비스킷 2』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">02</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중1">중1</span></div>
+    <h3 class="title">비스킷 2</h3>
+    
+    <p class="meta"><span class="author">김선미 지음</span><br><span class="pub">위즈덤하우스 · 2025.06.04</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">책대화(중)</span><span class="mtag">웬만(중)</span><span class="mtag">학교(중)</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>소외 당한 사람은 존재감이 희미해지다 못해 투명해져 세상에서 사라지고 만다. &#x27;사라지기 직전&#x27;의 대상을 소리로 발견하는 능력이 있는 주인공이 등장한다. 따돌림 외에도 딥페이크를 소재로 하고 있어 현실 사회의 문제를 다각도로 생각하게 한다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『비스킷 2』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『비스킷 2』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="1" data-part-key="mulk-1" data-parts="mulk-1 mulk-3 mulk-5" data-rec="0" data-level="중1" data-key="W003" data-isbn="9791130667560" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 스티커 스티커 스티커 김선미 지음 김선미 다산책방 다산책방 2025.06.18 2025 중1 중1 청소년소설 청소년소설 책대화(중) 웬만(중) 학교(중) 싫어하는 사람에게 스티커를 붙여 저주를 내릴 수 있다면? 저주 스티커를 파는 소녀와 저주 스티커를 떼어 저주를 지우는 소년이 등장한다. 재미있으면서도 완성도 높은 짜임과 서사로 &#x27;복수는 정당한가?&#x27;라는 묵직한 질문을 던진다. 9791130667560 w003 03">
+  <div class="cover-wrap"><img class="cover" src="covers/W003.jpg" alt="『스티커』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">03</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중1">중1</span></div>
+    <h3 class="title">스티커</h3>
+    
+    <p class="meta"><span class="author">김선미 지음</span><br><span class="pub">다산책방 · 2025.06.18</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">책대화(중)</span><span class="mtag">웬만(중)</span><span class="mtag">학교(중)</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>싫어하는 사람에게 스티커를 붙여 저주를 내릴 수 있다면? 저주 스티커를 파는 소녀와 저주 스티커를 떼어 저주를 지우는 소년이 등장한다. 재미있으면서도 완성도 높은 짜임과 서사로 &#x27;복수는 정당한가?&#x27;라는 묵직한 질문을 던진다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『스티커』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『스티커』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="1" data-part-key="mulk-1" data-parts="mulk-1 mulk-2 mulk-9" data-rec="0" data-level="중3·고1" data-key="W004" data-isbn="9791141602567" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 치즈 이야기 치즈 이야기 치즈 이야기 조예은 지음 조예은 문학동네 문학동네 2025.07.30 2025 중3·고1 중3 고1 단편소설집 단편소설집 책대화(중) 책대화(고) 관계 대인관계 단편집. 표제작은 잔혹 동화라는 소개글에 딱 맞다. 책을 잘 읽지 않는 학생들이 소설에 흥미를 느낄 수 있다. 사회 속 개인에 대해서, 개인의 가치관에 대해서 부드럽게 이야기를 이끌어낼 수 있으리라 기대된다. 9791141602567 w004 04">
+  <div class="cover-wrap"><img class="cover" src="covers/W004.jpg" alt="『치즈 이야기』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">04</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중3·고1">중3·고1</span></div>
+    <h3 class="title">치즈 이야기</h3>
+    
+    <p class="meta"><span class="author">조예은 지음</span><br><span class="pub">문학동네 · 2025.07.30</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">책대화(중)</span><span class="mtag">책대화(고)</span><span class="mtag">관계</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>단편집. 표제작은 잔혹 동화라는 소개글에 딱 맞다. 책을 잘 읽지 않는 학생들이 소설에 흥미를 느낄 수 있다. 사회 속 개인에 대해서, 개인의 가치관에 대해서 부드럽게 이야기를 이끌어낼 수 있으리라 기대된다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『치즈 이야기』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『치즈 이야기』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="1" data-part-key="mulk-1" data-parts="mulk-1 mulk-3" data-rec="0" data-level="중1" data-key="W005" data-isbn="9791169813938" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 현진에게 현진에게 현진에게 이수진 지음, 양양 그림 이수진 사계절 사계절 2025.10.03 2025 중1 중1 동화 동화 책대화(중) 웬만(중) 아동문학이지만 내용이 아주 깊다. 한국인 아빠와 일본인 엄마 사이에서 태어난 주인공의 시선으로 한국 전쟁의 상처를 그린다. 혼혈인 현진이 친구들과 겪는 갈등은 다양한 문화적 배경의 학생이 공존하는 현대 한국의 교실과 겹쳐 보인다. 9791169813938 w005 05">
+  <div class="cover-wrap"><img class="cover" src="covers/W005.jpg" alt="『현진에게』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">05</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중1">중1</span></div>
+    <h3 class="title">현진에게</h3>
+    
+    <p class="meta"><span class="author">이수진 지음, 양양 그림</span><br><span class="pub">사계절 · 2025.10.03</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">책대화(중)</span><span class="mtag">웬만(중)</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>아동문학이지만 내용이 아주 깊다. 한국인 아빠와 일본인 엄마 사이에서 태어난 주인공의 시선으로 한국 전쟁의 상처를 그린다. 혼혈인 현진이 친구들과 겪는 갈등은 다양한 문화적 배경의 학생이 공존하는 현대 한국의 교실과 겹쳐 보인다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『현진에게』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『현진에게』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="1" data-part-key="mulk-1" data-parts="mulk-1 mulk-3" data-rec="0" data-level="중1" data-key="W006" data-isbn="9791171715497" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 활강 활강 활강 지은 지음 지은 위즈덤하우스 위즈덤하우스 2025.11.26 2025 중1 중1 청소년소설 청소년소설 책대화(중) 웬만(중) 스키 선수였던 남우희는 사고로 시각장애인이 되지만, 다시 스키에 도전한다. 시각장애인 스키 선수에게 꼭 필요한 가이드 러너로 라이벌이었던 강예리가 오고 둘은 끊임없이 갈등한다. 9791171715497 w006 06">
+  <div class="cover-wrap"><img class="cover" src="covers/W006.jpg" alt="『활강』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">06</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중1">중1</span></div>
+    <h3 class="title">활강</h3>
+    
+    <p class="meta"><span class="author">지은 지음</span><br><span class="pub">위즈덤하우스 · 2025.11.26</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">책대화(중)</span><span class="mtag">웬만(중)</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>스키 선수였던 남우희는 사고로 시각장애인이 되지만, 다시 스키에 도전한다. 시각장애인 스키 선수에게 꼭 필요한 가이드 러너로 라이벌이었던 강예리가 오고 둘은 끊임없이 갈등한다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『활강』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『활강』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="1" data-part-key="mulk-1" data-parts="mulk-1 mulk-3 mulk-6" data-rec="0" data-level="중1" data-key="W007" data-isbn="9788958070290" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 내 이름은 오랑 내 이름은 오랑 내 이름은 오랑 하유지 지음 하유지 뜨인돌 뜨인돌 2024.09.27 2024 중1 중1 청소년소설 청소년소설 책대화(중) 웬만(중) 단편(중) 하루아침에 중학생과 길고양이의 몸이 뒤바뀐다. 인간과 동물의 삶을 우열 없이 대등하게 그리는 시선이 돋보인다. 인간 중심의 도시 환경 등 비인간 존재에 대한 묵직한 생각거리를 던져주면서도, 아주 유쾌하고 짧아 단숨에 읽힌다. 고양이는 언제나 사랑이라, 아이들의 호감도가 매우 높다. 9788958070290 w007 07">
+  <div class="cover-wrap"><img class="cover" src="covers/W007.jpg" alt="『내 이름은 오랑』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">07</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중1">중1</span></div>
+    <h3 class="title">내 이름은 오랑</h3>
+    
+    <p class="meta"><span class="author">하유지 지음</span><br><span class="pub">뜨인돌 · 2024.09.27</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">책대화(중)</span><span class="mtag">웬만(중)</span><span class="mtag">단편(중)</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>하루아침에 중학생과 길고양이의 몸이 뒤바뀐다. 인간과 동물의 삶을 우열 없이 대등하게 그리는 시선이 돋보인다. 인간 중심의 도시 환경 등 비인간 존재에 대한 묵직한 생각거리를 던져주면서도, 아주 유쾌하고 짧아 단숨에 읽힌다. 고양이는 언제나 사랑이라, 아이들의 호감도가 매우 높다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『내 이름은 오랑』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『내 이름은 오랑』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="1" data-part-key="mulk-1" data-parts="mulk-1 mulk-3" data-rec="0" data-level="중1" data-key="W008" data-isbn="9791172638962" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 절교에 대처하는 방법 절교에 대처하는 방법 절교에 대처하는 방법 김희정 지음 김희정 바른북스 바른북스 2024.12.25 2024 중1 중1 청소년소설 청소년소설 책대화(중) 웬만(중) 하루아침에 이유도 모른 채 친구 은수에게 절교당한 정민이는 은수와의 관계를 끊임없이 고민한다. 친구와의 관계로 고민하는 여학생이라면 누구든지 금방 공감할 수 있는 소설. 9791172638962 w008 08">
+  <div class="cover-wrap"><img class="cover" src="covers/W008.jpg" alt="『절교에 대처하는 방법』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">08</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중1">중1</span></div>
+    <h3 class="title">절교에 대처하는 방법</h3>
+    
+    <p class="meta"><span class="author">김희정 지음</span><br><span class="pub">바른북스 · 2024.12.25</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">책대화(중)</span><span class="mtag">웬만(중)</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>하루아침에 이유도 모른 채 친구 은수에게 절교당한 정민이는 은수와의 관계를 끊임없이 고민한다. 친구와의 관계로 고민하는 여학생이라면 누구든지 금방 공감할 수 있는 소설.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『절교에 대처하는 방법』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『절교에 대처하는 방법』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="2" data-part-key="mulk-2" data-parts="mulk-2 mulk-7" data-rec="0" data-level="중3·고1" data-key="W009" data-isbn="9791165703547" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 눈 맞추는 소설 눈 맞추는 소설 눈 맞추는 소설 당신 개 좀 안아 봐도 될까요 김금희 외 6명 지음, 김선산 외 3명 엮음 김금희 외 창비교육 창비교육 2025.08.01 2025 중3·고1 중3 고1 단편소설집 단편소설집 책대화(고) 단편(고) 반려견을 잃은 사람이 지인들의 개를 안아 보며 슬픔을 극복한다. 상실 이후 슬픔을 치유하는 과정에서 타자를 이해하고 새롭게 연결되어 용기를 얻는 이야기. 단편집 전체가 동물의 시선에서 쓰여, 동물에서 시작해 결국 생존에 내몰린 인간의 고통까지 조명한다. 9791165703547 w009 09">
+  <div class="cover-wrap"><img class="cover" src="covers/W009.jpg" alt="『눈 맞추는 소설』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">09</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중3·고1">중3·고1</span></div>
+    <h3 class="title">눈 맞추는 소설</h3>
+    
+    <p class="meta"><span class="author">김금희 외 6명 지음, 김선산 외 3명 엮음</span><br><span class="pub">창비교육 · 2025.08.01</span></p>
+    <p class="sub2 mulk-story">수록 단편 · 당신 개 좀 안아 봐도 될까요</p>
+    <p class="tags mulk-topics"><span class="mtag">책대화(고)</span><span class="mtag">단편(고)</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>반려견을 잃은 사람이 지인들의 개를 안아 보며 슬픔을 극복한다. 상실 이후 슬픔을 치유하는 과정에서 타자를 이해하고 새롭게 연결되어 용기를 얻는 이야기. 단편집 전체가 동물의 시선에서 쓰여, 동물에서 시작해 결국 생존에 내몰린 인간의 고통까지 조명한다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『눈 맞추는 소설』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『눈 맞추는 소설』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="2" data-part-key="mulk-2" data-parts="mulk-2 mulk-3 mulk-4 mulk-20" data-rec="0" data-level="중1" data-key="W010" data-isbn="9791190749855" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 보그나르 주식회사 보그나르 주식회사 보그나르 주식회사 김동식 지음 김동식 요다 요다 2025.02.25 2025 중1 중1 단편소설집 단편소설집 책대화(고) 웬만(중) 웬만(고) 자연과학 sf 인공지능 기술의 발달로 펼쳐질 수 있는 다양한 상황을 재미있는 이야기로 풀어낸다. &#x27;나&#x27;라면 이 기계를 사용할지, 기계를 사용한다면 무엇을 얻게 되고 무엇을 잃게 될지 상상하다 보면 삶에서 중요한 것이 무엇인지 자연스럽게 고민하게 된다. 9791190749855 w010 10">
+  <div class="cover-wrap"><img class="cover" src="covers/W010.jpg" alt="『보그나르 주식회사』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">10</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중1">중1</span></div>
+    <h3 class="title">보그나르 주식회사</h3>
+    
+    <p class="meta"><span class="author">김동식 지음</span><br><span class="pub">요다 · 2025.02.25</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">책대화(고)</span><span class="mtag">웬만(중)</span><span class="mtag">웬만(고)</span><span class="mtag">자연과학</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>인공지능 기술의 발달로 펼쳐질 수 있는 다양한 상황을 재미있는 이야기로 풀어낸다. &#x27;나&#x27;라면 이 기계를 사용할지, 기계를 사용한다면 무엇을 얻게 되고 무엇을 잃게 될지 상상하다 보면 삶에서 중요한 것이 무엇인지 자연스럽게 고민하게 된다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『보그나르 주식회사』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『보그나르 주식회사』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="2" data-part-key="mulk-2" data-parts="mulk-2 mulk-4" data-rec="0" data-level="중3·고1" data-key="W011" data-isbn="9788936480837" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 어느날 미래가 도착했다 어느 날 미래가 도착했다 어느 날 미래가 도착했다 우숙영 지음 우숙영 창비 창 2025.06.12 2025 중3·고1 중3 고1 인문사회 인문사회 책대화(고) 웬만(고) 사랑했던 고인을 ai로 재현해 만나는 기술은 어디까지 허용해야 할까? 상실 없는 삶은 괜찮은 삶일까? 이밖에 ai 시대 우리가 직면한 철학적 고민을 담은 책. 흥미로운 서술 방식 덕분에 아이들이 흠뻑 빠져 읽는다. 9788936480837 w011 11">
+  <div class="cover-wrap"><img class="cover" src="covers/W011.jpg" alt="『어느날 미래가 도착했다』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">11</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중3·고1">중3·고1</span></div>
+    <h3 class="title">어느날 미래가 도착했다</h3>
+    
+    <p class="meta"><span class="author">우숙영 지음</span><br><span class="pub">창비 · 2025.06.12</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">책대화(고)</span><span class="mtag">웬만(고)</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>사랑했던 고인을 AI로 재현해 만나는 기술은 어디까지 허용해야 할까? 상실 없는 삶은 괜찮은 삶일까? 이밖에 AI 시대 우리가 직면한 철학적 고민을 담은 책. 흥미로운 서술 방식 덕분에 아이들이 흠뻑 빠져 읽는다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『어느날 미래가 도착했다』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『어느날 미래가 도착했다』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="2" data-part-key="mulk-2" data-parts="mulk-2 mulk-4" data-rec="0" data-level="중3·고1" data-key="W012" data-isbn="9791194442455" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 녹색 광선 녹색광선 녹색광선 강석희 지음 강석희 돌베개 돌베개 2025.09.04 2025 중3·고1 중3 고1 청소년소설 청소년소설 책대화(고) 웬만(고) 섭식장애를 앓는 십 대 조카와 장애인 이동권 투쟁을 하는 이모가 나온다. 완벽을 강요하는 사회에서 불완전한 사람들이 기어이 서로에게 손을 내밀어 연대를 이루는 과정을 그려내, 깊은 위로를 건네며 여운을 남긴다. 9791194442455 w012 12">
+  <div class="cover-wrap"><img class="cover" src="covers/W012.jpg" alt="『녹색 광선』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">12</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중3·고1">중3·고1</span></div>
+    <h3 class="title">녹색 광선</h3>
+    
+    <p class="meta"><span class="author">강석희 지음</span><br><span class="pub">돌베개 · 2025.09.04</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">책대화(고)</span><span class="mtag">웬만(고)</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>섭식장애를 앓는 십 대 조카와 장애인 이동권 투쟁을 하는 이모가 나온다. 완벽을 강요하는 사회에서 불완전한 사람들이 기어이 서로에게 손을 내밀어 연대를 이루는 과정을 그려내, 깊은 위로를 건네며 여운을 남긴다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『녹색 광선』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『녹색 광선』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="2" data-part-key="mulk-2" data-parts="mulk-2 mulk-17" data-rec="0" data-level="중3·고1" data-key="W013" data-isbn="9791170872023" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 좋아하는 일로 지구를 지킬 수 있다면 좋아하는 일로 지구를 지킬 수 있다면 좋아하는 일로 지구를 지킬 수 있다면 김주온 지음 김주온 휴머니스트 휴머니스트 2024.07.15 2024 중3·고1 중3 고1 에세이 에세이 책대화(고) 기후환경생태 기후, 환경 자신이 진짜 하고 싶은 일을 하기 위해 도전하고 노력한 다양한 직업인의 이야기를 담고 있다. 공통적으로는 각자의 직업에서 지구와 환경을 생각하고 그것을 위해 노력하는 삶의 태도가 깔려있다는 것. 좋아하는 일을 하면서 환경을 지킬 수 있다면 가장 바람직한 직업의 모습이 아닐까. 9791170872023 w013 13">
+  <div class="cover-wrap"><img class="cover" src="covers/W013.jpg" alt="『좋아하는 일로 지구를 지킬 수 있다면』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">13</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중3·고1">중3·고1</span></div>
+    <h3 class="title">좋아하는 일로 지구를 지킬 수 있다면</h3>
+    
+    <p class="meta"><span class="author">김주온 지음</span><br><span class="pub">휴머니스트 · 2024.07.15</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">책대화(고)</span><span class="mtag">기후환경생태</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>자신이 진짜 하고 싶은 일을 하기 위해 도전하고 노력한 다양한 직업인의 이야기를 담고 있다. 공통적으로는 각자의 직업에서 지구와 환경을 생각하고 그것을 위해 노력하는 삶의 태도가 깔려있다는 것. 좋아하는 일을 하면서 환경을 지킬 수 있다면 가장 바람직한 직업의 모습이 아닐까.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『좋아하는 일로 지구를 지킬 수 있다면』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『좋아하는 일로 지구를 지킬 수 있다면』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="2" data-part-key="mulk-2" data-parts="mulk-2 mulk-7 mulk-9" data-rec="0" data-level="중3·고1" data-key="W014" data-isbn="9791165702236" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 공존하는 소설 공존하는 소설 공존하는 소설 백은학원연합회 회장 경화 안보윤 외 7명 지음, 이혜연, 김선산, 김형태 엮음 안보윤 외 창비교육 창비교육 2023.09.01 2023 중3·고1 중3 고1 단편소설집 단편소설집 책대화(고) 단편(고) 관계 관계 복합적인 인간에 대한 이야깃거리와, 의미 파악을 위한 질문거리가 많은 단편집. 여러 층위의 모습을 지닌 인물이 등장한다. &#x27;백은학원연합회 회장 경화&#x27;는 학원장이자 학부모이면서 서영동 주민이고, 육아를 도와주는 어머니가 있는 인물이다. 9791165702236 w014 14">
+  <div class="cover-wrap"><img class="cover" src="covers/W014.jpg" alt="『공존하는 소설』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">14</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중3·고1">중3·고1</span></div>
+    <h3 class="title">공존하는 소설</h3>
+    
+    <p class="meta"><span class="author">안보윤 외 7명 지음, 이혜연, 김선산, 김형태 엮음</span><br><span class="pub">창비교육 · 2023.09.01</span></p>
+    <p class="sub2 mulk-story">수록 단편 · 백은학원연합회 회장 경화</p>
+    <p class="tags mulk-topics"><span class="mtag">책대화(고)</span><span class="mtag">단편(고)</span><span class="mtag">관계</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>복합적인 인간에 대한 이야깃거리와, 의미 파악을 위한 질문거리가 많은 단편집. 여러 층위의 모습을 지닌 인물이 등장한다. &#x27;백은학원연합회 회장 경화&#x27;는 학원장이자 학부모이면서 서영동 주민이고, 육아를 도와주는 어머니가 있는 인물이다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『공존하는 소설』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『공존하는 소설』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="3" data-part-key="mulk-3" data-parts="mulk-3" data-rec="0" data-level="중2" data-key="W015" data-isbn="9791167553591" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 친밀한 가해자 친밀한 가해자 친밀한 가해자 손현주 지음 손현주 우리학교 우리 학교 2026.01.26 2026 중2 중2 청소년소설 청소년소설 웬만(중) 어느 날 실수로 사고를 냈는데 본 사람이 없다면 어떻게 할까? 층간소음으로 다툼이 있던 윗집 할머니와 몸 싸움을 하다 할머니가 쓰러진다. 극도의 긴장 속에 아들의 사건을 덮으려는 아빠와 자수하라는 엄마, 과연 주인공의 선택은? 9791167553591 w015 15">
+  <div class="cover-wrap"><img class="cover" src="covers/W015.jpg" alt="『친밀한 가해자』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">15</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중2">중2</span></div>
+    <h3 class="title">친밀한 가해자</h3>
+    
+    <p class="meta"><span class="author">손현주 지음</span><br><span class="pub">우리학교 · 2026.01.26</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">웬만(중)</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>어느 날 실수로 사고를 냈는데 본 사람이 없다면 어떻게 할까? 층간소음으로 다툼이 있던 윗집 할머니와 몸 싸움을 하다 할머니가 쓰러진다. 극도의 긴장 속에 아들의 사건을 덮으려는 아빠와 자수하라는 엄마, 과연 주인공의 선택은?</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『친밀한 가해자』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『친밀한 가해자』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="3" data-part-key="mulk-3" data-parts="mulk-3" data-rec="0" data-level="중1" data-key="W016" data-isbn="9791167553300" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 내가 없던 어느 밤에 내가 없던 어느 밤에 내가 없던 어느 밤에 이꽃님 지음 이꽃님 우리학교 우리학교 2025.08.29 2025 중1 중1 청소년소설 청소년소설 웬만(중) 일찍 죽은 &#x27;봄&#x27;과 친구인 세 주인공은 어른들 때문에 봄이를 제대로 애도하지 못했다. 이후 그들도 각자 문제를 겪는데, 애도, 친구 관계, 부모님과의 관계를 모두 고민할 수 있는 책. 9791167553300 w016 16">
+  <div class="cover-wrap"><img class="cover" src="covers/W016.jpg" alt="『내가 없던 어느 밤에』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">16</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중1">중1</span></div>
+    <h3 class="title">내가 없던 어느 밤에</h3>
+    
+    <p class="meta"><span class="author">이꽃님 지음</span><br><span class="pub">우리학교 · 2025.08.29</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">웬만(중)</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>일찍 죽은 &#x27;봄&#x27;과 친구인 세 주인공은 어른들 때문에 봄이를 제대로 애도하지 못했다. 이후 그들도 각자 문제를 겪는데, 애도, 친구 관계, 부모님과의 관계를 모두 고민할 수 있는 책.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『내가 없던 어느 밤에』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『내가 없던 어느 밤에』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="3" data-part-key="mulk-3" data-parts="mulk-3" data-rec="0" data-level="중1" data-key="W017" data-isbn="9791156336822" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 너의 모든 공이 좋아! 너의 모든 공이 좋아! 너의 모든 공이 좋아! 이민항 지음 이민항 다른 다른 2025.04.15 2025 중1 중1 청소년소설 청소년소설 웬만(중) 야구 유망주였던 희수가 부상 이후 다시 일어나는 과정이 흥미롭다. 꼭 대단한 일을 하지 않아도 자기가 좋아하는 것을 하면서 행복하게 살 수 있다는 것을 잔잔하게 풀어내고 있다. 청소년들이 읽고 마음이 편안해지면 좋겠다. 9791156336822 w017 17">
+  <div class="cover-wrap"><img class="cover" src="covers/W017.jpg" alt="『너의 모든 공이 좋아!』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">17</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중1">중1</span></div>
+    <h3 class="title">너의 모든 공이 좋아!</h3>
+    
+    <p class="meta"><span class="author">이민항 지음</span><br><span class="pub">다른 · 2025.04.15</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">웬만(중)</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>야구 유망주였던 희수가 부상 이후 다시 일어나는 과정이 흥미롭다. 꼭 대단한 일을 하지 않아도 자기가 좋아하는 것을 하면서 행복하게 살 수 있다는 것을 잔잔하게 풀어내고 있다. 청소년들이 읽고 마음이 편안해지면 좋겠다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『너의 모든 공이 좋아!』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『너의 모든 공이 좋아!』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="3" data-part-key="mulk-3" data-parts="mulk-3 mulk-5" data-rec="0" data-level="중1" data-key="W018" data-isbn="9791172545451" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 도서관 문이 열리면 도서관 문이 열리면 도서관 문이 열리면 범유진 지음 범유진 푸른숲주니어 푸른숲주니어 2025.05.12 2025 중1 중1 청소년소설 청소년소설 웬만(중) 학교(중) 누구나 자신의 부족한 모습이 싫고 그걸 감추려는 노력을 하게 마련이다. 십대라면 더더욱 다른 내가 되고 싶다. 내 고민을 도서관 유령이 해결해준다면? 인물들이 저마다 도서관을 찾아 고민과 마주서는 과정이 흥미롭다. 9791172545451 w018 18">
+  <div class="cover-wrap"><img class="cover" src="covers/W018.jpg" alt="『도서관 문이 열리면』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">18</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중1">중1</span></div>
+    <h3 class="title">도서관 문이 열리면</h3>
+    
+    <p class="meta"><span class="author">범유진 지음</span><br><span class="pub">푸른숲주니어 · 2025.05.12</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">웬만(중)</span><span class="mtag">학교(중)</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>누구나 자신의 부족한 모습이 싫고 그걸 감추려는 노력을 하게 마련이다. 십대라면 더더욱 다른 내가 되고 싶다. 내 고민을 도서관 유령이 해결해준다면? 인물들이 저마다 도서관을 찾아 고민과 마주서는 과정이 흥미롭다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『도서관 문이 열리면』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『도서관 문이 열리면』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="3" data-part-key="mulk-3" data-parts="mulk-3 mulk-5 mulk-9" data-rec="0" data-level="중1" data-key="W019" data-isbn="9791198948748" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 리와인드 베이커리 리와인드 베이커리 리와인드 베이커리 범유진 지음 범유진 슈크림북 슈크림북 2025.04.15 2025 중1 중1 청소년소설 청소년소설 웬만(중) 학교(중) 관계 관계 첫사랑이 불미스런 사건으로 전학을 간다. 그럴 리 없다고 믿던 한별은 고양이를 따라 들어간 빵집에서 특별한 쿠키를 먹고 한 달 전으로 돌아가 사건을 새로 바라보게 된다. 진정한 우정과 연대의 소중함, 추리하는 재미와 판타지 요소가 잘 드러난 소설. 9791198948748 w019 19">
+  <div class="cover-wrap"><img class="cover" src="covers/W019.jpg" alt="『리와인드 베이커리』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">19</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중1">중1</span></div>
+    <h3 class="title">리와인드 베이커리</h3>
+    
+    <p class="meta"><span class="author">범유진 지음</span><br><span class="pub">슈크림북 · 2025.04.15</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">웬만(중)</span><span class="mtag">학교(중)</span><span class="mtag">관계</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>첫사랑이 불미스런 사건으로 전학을 간다. 그럴 리 없다고 믿던 한별은 고양이를 따라 들어간 빵집에서 특별한 쿠키를 먹고 한 달 전으로 돌아가 사건을 새로 바라보게 된다. 진정한 우정과 연대의 소중함, 추리하는 재미와 판타지 요소가 잘 드러난 소설.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『리와인드 베이커리』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『리와인드 베이커리』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="3" data-part-key="mulk-3" data-parts="mulk-3" data-rec="0" data-level="중3" data-key="W020" data-isbn="9788972971627" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 리타 리타 리타 마리 파블렌코 지음, 이세진 옮김 마리 파블렌코 동녘 동녘 2025.07.04 2025 중3 중3 청소년소설 청소년소설 웬만(중) 빨간 머리 리타의 강인한 얼굴 뒤에 처절한 절망을 숨기고 있는 것 같아 불안하다. 이 책은 단단하고 강하고 아름답지만 절망스럽고 슬프다. 평범하고 생기 발랄했던 리타가 어떻게 무자비한 구렁텅이로 빠져드는지 생생하게 나타나 있어서 몰입감이 엄청나다. 9788972971627 w020 20">
+  <div class="cover-wrap"><img class="cover" src="covers/W020.jpg" alt="『리타』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">20</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중3">중3</span></div>
+    <h3 class="title">리타</h3>
+    
+    <p class="meta"><span class="author">마리 파블렌코 지음, 이세진 옮김</span><br><span class="pub">동녘 · 2025.07.04</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">웬만(중)</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>빨간 머리 리타의 강인한 얼굴 뒤에 처절한 절망을 숨기고 있는 것 같아 불안하다. 이 책은 단단하고 강하고 아름답지만 절망스럽고 슬프다. 평범하고 생기 발랄했던 리타가 어떻게 무자비한 구렁텅이로 빠져드는지 생생하게 나타나 있어서 몰입감이 엄청나다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『리타』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『리타』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="3" data-part-key="mulk-3" data-parts="mulk-3" data-rec="0" data-level="중1" data-key="W021" data-isbn="9791156336914" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 망한 공원에서 만나 망한 공원에서 만나 망한 공원에서 만나 오미경 지음 오미경 다른 다른 2025.05.26 2025 중1 중1 연작소설 연작소설 웬만(중) 이 책을 읽으면 각박하고 힘들고 상처 투성이 세상이지만 어딘가 기댈 곳이 있을 거라는 희망이 생긴다. 주인공이 노숙자에게 베푼 따뜻한 마음처럼 힘든 현실 속에서도 누군가 도와주는 사람이 주변에 있을 거라고 믿고 싶다. 9791156336914 w021 21">
+  <div class="cover-wrap"><img class="cover" src="covers/W021.jpg" alt="『망한 공원에서 만나』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">21</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중1">중1</span></div>
+    <h3 class="title">망한 공원에서 만나</h3>
+    
+    <p class="meta"><span class="author">오미경 지음</span><br><span class="pub">다른 · 2025.05.26</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">웬만(중)</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>이 책을 읽으면 각박하고 힘들고 상처 투성이 세상이지만 어딘가 기댈 곳이 있을 거라는 희망이 생긴다. 주인공이 노숙자에게 베푼 따뜻한 마음처럼 힘든 현실 속에서도 누군가 도와주는 사람이 주변에 있을 거라고 믿고 싶다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『망한 공원에서 만나』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『망한 공원에서 만나』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="3" data-part-key="mulk-3" data-parts="mulk-3" data-rec="0" data-level="중2" data-key="W022" data-isbn="9791141609641" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 모든 골목의 끝에, 첼시 호텔 모든 골목의 끝에, 첼시 호텔 모든 골목의 끝에, 첼시 호텔 조우리 지음 조우리 문학동네 문학동네 2025.03.31 2025 중2 중2 청소년소설 청소년소설 웬만(중) 좋은 대학 가기를 목표로 공부에만 전념하던 고등학생 락영의 삶이 두 친구로 인해 갑자기 궤도를 벗어난다. 세 친구의 관계가 흥미진진하고, 그 시간을 통과하는 락영을 보면 뭉클하다. 9791141609641 w022 22">
+  <div class="cover-wrap"><img class="cover" src="covers/W022.jpg" alt="『모든 골목의 끝에, 첼시 호텔』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">22</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중2">중2</span></div>
+    <h3 class="title">모든 골목의 끝에, 첼시 호텔</h3>
+    
+    <p class="meta"><span class="author">조우리 지음</span><br><span class="pub">문학동네 · 2025.03.31</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">웬만(중)</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>좋은 대학 가기를 목표로 공부에만 전념하던 고등학생 락영의 삶이 두 친구로 인해 갑자기 궤도를 벗어난다. 세 친구의 관계가 흥미진진하고, 그 시간을 통과하는 락영을 보면 뭉클하다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『모든 골목의 끝에, 첼시 호텔』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『모든 골목의 끝에, 첼시 호텔』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="3" data-part-key="mulk-3" data-parts="mulk-3" data-rec="0" data-level="중2" data-key="W023" data-isbn="9791194033721" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 미래가 보이는 일기장 미래가 보이는 일기장 미래가 보이는 일기장 고혜원 지음 고혜원 다이브 다이브 2025.10.22 2025 중2 중2 청소년소설 청소년소설 웬만(중) 주인공이 ‘미래가 보이는 일기장’을 통해 자신이 죽게 된다는 걸 미리 알게 된다. 아무리 해도 자신의 죽음을 막지 못하고 죽기로 예정된 그날까지 오게 된다. 자신의 죽음뿐만 아니라 소중한 친구까지 잃지 않기 위해 애쓰는 주인공의 마음이 감동적이다. 9791194033721 w023 23">
+  <div class="cover-wrap"><img class="cover" src="covers/W023.jpg" alt="『미래가 보이는 일기장』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">23</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중2">중2</span></div>
+    <h3 class="title">미래가 보이는 일기장</h3>
+    
+    <p class="meta"><span class="author">고혜원 지음</span><br><span class="pub">다이브 · 2025.10.22</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">웬만(중)</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>주인공이 ‘미래가 보이는 일기장’을 통해 자신이 죽게 된다는 걸 미리 알게 된다. 아무리 해도 자신의 죽음을 막지 못하고 죽기로 예정된 그날까지 오게 된다. 자신의 죽음뿐만 아니라 소중한 친구까지 잃지 않기 위해 애쓰는 주인공의 마음이 감동적이다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『미래가 보이는 일기장』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『미래가 보이는 일기장』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="3" data-part-key="mulk-3" data-parts="mulk-3" data-rec="0" data-level="중1" data-key="W024" data-isbn="9788936457389" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 시티 보이즈 시티 보이즈 시티 보이즈 정보훈 지음 정보훈 창비 창비 2025.07.25 2025 중1 중1 청소년소설 청소년소설 웬만(중) 계주&#x27;라는 소재를 중심으로 청소년들에게 재능과 노력, 슬럼프를 극복하는 방법, 친구나 부모님과의 관계에 대해 고민해 보고 스스로 생각할 수 있는 책. 9788936457389 w024 24">
+  <div class="cover-wrap"><img class="cover" src="covers/W024.jpg" alt="『시티 보이즈』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">24</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중1">중1</span></div>
+    <h3 class="title">시티 보이즈</h3>
+    
+    <p class="meta"><span class="author">정보훈 지음</span><br><span class="pub">창비 · 2025.07.25</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">웬만(중)</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>계주&#x27;라는 소재를 중심으로 청소년들에게 재능과 노력, 슬럼프를 극복하는 방법, 친구나 부모님과의 관계에 대해 고민해 보고 스스로 생각할 수 있는 책.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『시티 보이즈』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『시티 보이즈』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="3" data-part-key="mulk-3" data-parts="mulk-3 mulk-5" data-rec="0" data-level="중1" data-key="W025" data-isbn="9788958070535" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 신록의 루미나 신록의 루미나 신록의 루미나 이재문 지음 이재문 뜨인돌 뜨인돌 2025.01.20 2025 중1 중1 청소년소설 청소년소설 웬만(중) 학교(중) 일반인에게 치명적인 산성 호흡을 하는 에시디안이라는 이유로 따돌림을 당하는 테오는 수상한 식물 신록의 루미나를 학교 별관 창고에서 몰래 키운다. 테오와 해율이 신록의 루미나를 키우면서 우정을 키워가는 이야기가 흥미롭다. 9788958070535 w025 25">
+  <div class="cover-wrap"><img class="cover" src="covers/W025.jpg" alt="『신록의 루미나』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">25</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중1">중1</span></div>
+    <h3 class="title">신록의 루미나</h3>
+    
+    <p class="meta"><span class="author">이재문 지음</span><br><span class="pub">뜨인돌 · 2025.01.20</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">웬만(중)</span><span class="mtag">학교(중)</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>일반인에게 치명적인 산성 호흡을 하는 에시디안이라는 이유로 따돌림을 당하는 테오는 수상한 식물 신록의 루미나를 학교 별관 창고에서 몰래 키운다. 테오와 해율이 신록의 루미나를 키우면서 우정을 키워가는 이야기가 흥미롭다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『신록의 루미나』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『신록의 루미나』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="3" data-part-key="mulk-3" data-parts="mulk-3 mulk-9" data-rec="0" data-level="중1" data-key="W026" data-isbn="9791193078495" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 오늘만 최애 변경 오늘만 최애 변경 오늘만 최애 변경 범유진 지음 범유진 허블 허블 2025.07.30 2025 중1 중1 청소년소설 청소년소설 웬만(중) 관계 가족, 친구 퇴직 후 화가 많아진 엄마는 어른들의 아이돌이라는 트로트가수에 빠져있다. 자신도 아이돌을 좋아하면서, 덕질하는 엄마가 낯선 주인공이 엄마랑 부딪히는 과정을 따라가는 소설. 아이돌 팬덤 문화 속 관계의 다양한 면도 살필 수 있다. 9791193078495 w026 26">
+  <div class="cover-wrap"><img class="cover" src="covers/W026.jpg" alt="『오늘만 최애 변경』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">26</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중1">중1</span></div>
+    <h3 class="title">오늘만 최애 변경</h3>
+    
+    <p class="meta"><span class="author">범유진 지음</span><br><span class="pub">허블 · 2025.07.30</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">웬만(중)</span><span class="mtag">관계</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>퇴직 후 화가 많아진 엄마는 어른들의 아이돌이라는 트로트가수에 빠져있다. 자신도 아이돌을 좋아하면서, 덕질하는 엄마가 낯선 주인공이 엄마랑 부딪히는 과정을 따라가는 소설. 아이돌 팬덤 문화 속 관계의 다양한 면도 살필 수 있다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『오늘만 최애 변경』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『오늘만 최애 변경』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="3" data-part-key="mulk-3" data-parts="mulk-3 mulk-5" data-rec="0" data-level="중1" data-key="W027" data-isbn="9791194494041" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 중1의 세계 중1의 세계 중1의 세계 고이 외 3명 지음, 무디 그림 고이 외 마음이음 마음이음 2025.03.25 2025 중1 중1 단편소설집 단편소설집 웬만(중) 학교(중) 톡톡 튀고 설레면서도 막연히 두려운 중1들의 삶이 고스란히 잘 드러나 있다. 중1 또래들이 재미있게 공감하며 읽을 수 있다. 9791194494041 w027 27">
+  <div class="cover-wrap"><img class="cover" src="covers/W027.jpg" alt="『중1의 세계』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">27</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중1">중1</span></div>
+    <h3 class="title">중1의 세계</h3>
+    
+    <p class="meta"><span class="author">고이 외 3명 지음, 무디 그림</span><br><span class="pub">마음이음 · 2025.03.25</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">웬만(중)</span><span class="mtag">학교(중)</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>톡톡 튀고 설레면서도 막연히 두려운 중1들의 삶이 고스란히 잘 드러나 있다. 중1 또래들이 재미있게 공감하며 읽을 수 있다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『중1의 세계』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『중1의 세계』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="3" data-part-key="mulk-3" data-parts="mulk-3" data-rec="0" data-level="중2" data-key="W028" data-isbn="9788932043432" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 나보다 불행한 아이 나보다 불행한 아이 나보다 불행한 아이 유니게 지음 유니게 문학과지성사 문학과지성사 2024.11.27 2024 중2 중2 청소년소설 청소년소설 웬만(중) 기구한 사연을 가진 두 주인공을 통해 불안정하고 서툴기 짝이 없는 청소년들이 감내해야 하는 결핍과 결함을 생생하게 잘 드러내고 있다. 책장이 술술 넘어가고 주인공들이 갈등을 이겨내는 모습이 감동을 준다. 9788932043432 w028 28">
+  <div class="cover-wrap"><img class="cover" src="covers/W028.jpg" alt="『나보다 불행한 아이』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">28</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중2">중2</span></div>
+    <h3 class="title">나보다 불행한 아이</h3>
+    
+    <p class="meta"><span class="author">유니게 지음</span><br><span class="pub">문학과지성사 · 2024.11.27</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">웬만(중)</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>기구한 사연을 가진 두 주인공을 통해 불안정하고 서툴기 짝이 없는 청소년들이 감내해야 하는 결핍과 결함을 생생하게 잘 드러내고 있다. 책장이 술술 넘어가고 주인공들이 갈등을 이겨내는 모습이 감동을 준다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『나보다 불행한 아이』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『나보다 불행한 아이』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="3" data-part-key="mulk-3" data-parts="mulk-3" data-rec="0" data-level="중2" data-key="W029" data-isbn="9788964965238" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 나의 친애하는 악플러 나의 친애하는 악플러 나의 친애하는 악플러 나윤아 지음 나윤아 탐 탐 2024.11.05 2024 중2 중2 청소년소설 청소년소설 웬만(중) 초6때 왕따를 당했던 유안은 자신에게 따뜻하게 대해준 주언을 5년 후 다시 만난다. 뒤바뀐 둘의 운명, 유안이 인플루언서라는 걸 모르고 악플을 다는 주언. 둘의 관계는 어떻게 될까? sns에서 일어나는 일들이 흥미진진하게 읽힌다. 9788964965238 w029 29">
+  <div class="cover-wrap"><img class="cover" src="covers/W029.jpg" alt="『나의 친애하는 악플러』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">29</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중2">중2</span></div>
+    <h3 class="title">나의 친애하는 악플러</h3>
+    
+    <p class="meta"><span class="author">나윤아 지음</span><br><span class="pub">탐 · 2024.11.05</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">웬만(중)</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>초6때 왕따를 당했던 유안은 자신에게 따뜻하게 대해준 주언을 5년 후 다시 만난다. 뒤바뀐 둘의 운명, 유안이 인플루언서라는 걸 모르고 악플을 다는 주언. 둘의 관계는 어떻게 될까? SNS에서 일어나는 일들이 흥미진진하게 읽힌다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『나의 친애하는 악플러』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『나의 친애하는 악플러』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="3" data-part-key="mulk-3" data-parts="mulk-3" data-rec="0" data-level="중2" data-key="W030" data-isbn="9791130671062" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 네보의 푸른 책 네보의 푸른 책 네보의 푸른 책 마논 스테판 로스 지음, 강나은 옮김 마논 스테판 로스 다산책방 다산책방 2024.12.18 2024 중2 중2 청소년소설 청소년소설 웬만(중) 핵폭발로 인한 대재앙 이후 웨일즈 외딴 마을에 살아남은 엄마와 아들의 삶을 다루고 있다. 이 책은 재앙 이후의 삶이 좀 더 사람답고 평온해졌다는 역설적인 이야기를 한다. 무엇보다도 글이 따뜻하고 서정적이다. 9791130671062 w030 30">
+  <div class="cover-wrap"><img class="cover" src="covers/W030.jpg" alt="『네보의 푸른 책』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">30</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중2">중2</span></div>
+    <h3 class="title">네보의 푸른 책</h3>
+    
+    <p class="meta"><span class="author">마논 스테판 로스 지음, 강나은 옮김</span><br><span class="pub">다산책방 · 2024.12.18</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">웬만(중)</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>핵폭발로 인한 대재앙 이후 웨일즈 외딴 마을에 살아남은 엄마와 아들의 삶을 다루고 있다. 이 책은 재앙 이후의 삶이 좀 더 사람답고 평온해졌다는 역설적인 이야기를 한다. 무엇보다도 글이 따뜻하고 서정적이다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『네보의 푸른 책』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『네보의 푸른 책』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="4" data-part-key="mulk-4" data-parts="mulk-4" data-rec="0" data-level="중3·고1" data-key="W031" data-isbn="9791194442554" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 유자는 없어 유자는 없어 유자는 없어 김지현 지음 김지현 돌베개 돌베개 2026.01.05 2026 중3·고1 중3 고1 청소년소설 청소년소설 웬만(고) 지역 청소년으로서의 경험이 담긴 작가의 자전적 소설. 거제를 떠나고 싶어 하는 마음과 한 곳에 정착하고 싶어하는 청소년의 마음이 따듯하게 그려진다. 이번 생에 망한 인생은 없다고 잔잔하게 응원해 주는 책. 9791194442554 w031 31">
+  <div class="cover-wrap"><img class="cover" src="covers/W031.jpg" alt="『유자는 없어』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">31</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중3·고1">중3·고1</span></div>
+    <h3 class="title">유자는 없어</h3>
+    
+    <p class="meta"><span class="author">김지현 지음</span><br><span class="pub">돌베개 · 2026.01.05</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">웬만(고)</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>지역 청소년으로서의 경험이 담긴 작가의 자전적 소설. 거제를 떠나고 싶어 하는 마음과 한 곳에 정착하고 싶어하는 청소년의 마음이 따듯하게 그려진다. 이번 생에 망한 인생은 없다고 잔잔하게 응원해 주는 책.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『유자는 없어』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『유자는 없어』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="4" data-part-key="mulk-4" data-parts="mulk-4 mulk-11" data-rec="0" data-level="중3·고1" data-key="W032" data-isbn="9791141608330" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 나이프를 발음하는 법 나이프를 발음하는 법 나이프를 발음하는 법 수반캄 탐마봉사 지음, 이윤실 옮김 수반 캄 탐마봉사 문학동네 문학동네 2025.02.04 2025 중3·고1 중3 고1 단편소설집 단편소설집 소설 웬만(고) 인권 차별, 인권 라오스계 캐나다인인 저자가 자신의 경험을 바탕으로 이민자, 여성, 어린이, 노인 등 사회적 소수자에 대해 쓴 단편 소설집. 대표작 &#x27;나이프를 발음하는 법&#x27;은 나이프를 카나이프로 알려준 아버지로 인해 학교에서 곤경에 빠진 딸의 이야기다. 9791141608330 w032 32">
+  <div class="cover-wrap"><img class="cover" src="covers/W032.jpg" alt="『나이프를 발음하는 법』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">32</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중3·고1">중3·고1</span></div>
+    <h3 class="title">나이프를 발음하는 법</h3>
+    
+    <p class="meta"><span class="author">수반캄 탐마봉사 지음, 이윤실 옮김</span><br><span class="pub">문학동네 · 2025.02.04</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">웬만(고)</span><span class="mtag">인권</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>라오스계 캐나다인인 저자가 자신의 경험을 바탕으로 이민자, 여성, 어린이, 노인 등 사회적 소수자에 대해 쓴 단편 소설집. 대표작 &#x27;나이프를 발음하는 법&#x27;은 나이프를 카나이프로 알려준 아버지로 인해 학교에서 곤경에 빠진 딸의 이야기다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『나이프를 발음하는 법』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『나이프를 발음하는 법』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="4" data-part-key="mulk-4" data-parts="mulk-4" data-rec="0" data-level="중3" data-key="W033" data-isbn="9791190853514" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 일인칭 가난 일인칭 가난 일인칭 가난 안온 지음 안온 마티 마티 2023.11.24 2023 중3 중3 에세이 에세이 웬만(고) 97년생 저자가 당사자만이 정확히 알 수 있는 가난의 세부를 생생하게 그려낸다. 가난이 개인적 서사에 그쳐선 안 된다고 믿는 작가는 가난의 사회적 원인을 살피며 우리 사회의 관심을 촉구한다. 9791190853514 w033 33">
+  <div class="cover-wrap"><img class="cover" src="covers/W033.jpg" alt="『일인칭 가난』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">33</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중3">중3</span></div>
+    <h3 class="title">일인칭 가난</h3>
+    
+    <p class="meta"><span class="author">안온 지음</span><br><span class="pub">마티 · 2023.11.24</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">웬만(고)</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>97년생 저자가 당사자만이 정확히 알 수 있는 가난의 세부를 생생하게 그려낸다. 가난이 개인적 서사에 그쳐선 안 된다고 믿는 작가는 가난의 사회적 원인을 살피며 우리 사회의 관심을 촉구한다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『일인칭 가난』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『일인칭 가난』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="5" data-part-key="mulk-5" data-parts="mulk-5" data-rec="0" data-level="중1" data-key="W034" data-isbn="9791124223048" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 어부바 앱에 접속하셨습니다 어부바 앱에 접속하셨습니다 어부바 앱에 접속하셨습니다 김경미 지음 김경미 슈크림북 슈크림북 2026.02.20 2026 중1 중1 청소년소설 청소년소설 학교(중) 고등학생만 가입할 수 있는, 어디든 부르면 바로 달려가는 앱. 도움을 주고 받는 이야기에서 결국 도움은 주는 게 아니라 연결되는 거란 걸 알게 된다. 이 앱을 만든 관리자의 이야기까지 읽다보면 코끝이 찡해지며 10대의 단단한 힘을 믿게 될 것이다. 9791124223048 w034 34">
+  <div class="cover-wrap"><img class="cover" src="covers/W034.jpg" alt="『어부바 앱에 접속하셨습니다』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">34</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중1">중1</span></div>
+    <h3 class="title">어부바 앱에 접속하셨습니다</h3>
+    
+    <p class="meta"><span class="author">김경미 지음</span><br><span class="pub">슈크림북 · 2026.02.20</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">학교(중)</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>고등학생만 가입할 수 있는, 어디든 부르면 바로 달려가는 앱. 도움을 주고 받는 이야기에서 결국 도움은 주는 게 아니라 연결되는 거란 걸 알게 된다. 이 앱을 만든 관리자의 이야기까지 읽다보면 코끝이 찡해지며 10대의 단단한 힘을 믿게 될 것이다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『어부바 앱에 접속하셨습니다』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『어부바 앱에 접속하셨습니다』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="5" data-part-key="mulk-5" data-parts="mulk-5 mulk-9" data-rec="0" data-level="중1" data-key="W035" data-isbn="9791169814164" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 이 망할 열네 살 이 망할 열네 살 이 망할 열네 살 김혜정 지음 김혜정 사계절 사계절 2026.01.12 2026 중1 중1 청소년소설 청소년소설 학교(중) 관계 관계 초등학교를 졸업하고 중학교에 입학한 청소년들에게 추천하기 좋은 소설. 몸과 마음이 부쩍 크는 이제 막 청소년들이 된 열네 살들이 겪는 학교 생활이 생생하게 그려진다. 진솔하고 유쾌해서 술술 읽힌다. 9791169814164 w035 35">
+  <div class="cover-wrap"><img class="cover" src="covers/W035.jpg" alt="『이 망할 열네 살』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">35</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중1">중1</span></div>
+    <h3 class="title">이 망할 열네 살</h3>
+    
+    <p class="meta"><span class="author">김혜정 지음</span><br><span class="pub">사계절 · 2026.01.12</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">학교(중)</span><span class="mtag">관계</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>초등학교를 졸업하고 중학교에 입학한 청소년들에게 추천하기 좋은 소설. 몸과 마음이 부쩍 크는 이제 막 청소년들이 된 열네 살들이 겪는 학교 생활이 생생하게 그려진다. 진솔하고 유쾌해서 술술 읽힌다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『이 망할 열네 살』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『이 망할 열네 살』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="5" data-part-key="mulk-5" data-parts="mulk-5" data-rec="0" data-level="중2" data-key="W036" data-isbn="9791165703578" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 오늘의 의뢰: 너만 아는 비밀 오늘의 의뢰: 너만 아는 비밀 오늘의 의뢰: 너만 아는 비밀 김성민 지음 김성민 창비교육 창비 2025.08.20 2025 중2 중2 청소년소설 청소년소설 학교(중) 해결 사이트에 올라오는 의뢰는 위험하고 자극적이다. 서로의 의뢰를 들어주며 마치 복수를 하는 듯한 방식은 섬뜩하지만 그걸 바로잡으려는 인물들의 바르고 선한 마음이 내내 믿음직스럽고 응원하게 된다. 9791165703578 w036 36">
+  <div class="cover-wrap"><img class="cover" src="covers/W036.jpg" alt="『오늘의 의뢰: 너만 아는 비밀』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">36</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중2">중2</span></div>
+    <h3 class="title">오늘의 의뢰: 너만 아는 비밀</h3>
+    
+    <p class="meta"><span class="author">김성민 지음</span><br><span class="pub">창비교육 · 2025.08.20</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">학교(중)</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>해결 사이트에 올라오는 의뢰는 위험하고 자극적이다. 서로의 의뢰를 들어주며 마치 복수를 하는 듯한 방식은 섬뜩하지만 그걸 바로잡으려는 인물들의 바르고 선한 마음이 내내 믿음직스럽고 응원하게 된다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『오늘의 의뢰: 너만 아는 비밀』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『오늘의 의뢰: 너만 아는 비밀』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="6" data-part-key="mulk-6" data-parts="mulk-6 mulk-7 mulk-10" data-rec="0" data-level="중3·고1" data-key="W037" data-isbn="9791170613664" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 신경 쓰이는 사람 신경 쓰이는 사람 신경 쓰이는 사람 어느 순간을 가리키자면 김화진 외 11명 지음 김화진 외 북다 북다 2026.02.27 2026 중3·고1 중3 고1 단편소설집 단편소설집 단편(중) 단편(고) 성과 사랑 사랑 엠피쓰리에 음악을 담아 듣던 시절, 깊게 각인된 순간들이 고등학생인 동미, 석진에게 있다. 어떤 결함 속에서 그 시절을 절실히 참아내고 있지만 동미와 석진은 서로에 의해 달라지고 있고, 제대로 된 어른의 모습도 보여서 희망적이다. 
+한 권의 책으로 2024년에 먼저 발간되었다. 9791170613664 w037 37">
+  <div class="cover-wrap"><img class="cover" src="covers/W037.jpg" alt="『신경 쓰이는 사람』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">37</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중3·고1">중3·고1</span></div>
+    <h3 class="title">신경 쓰이는 사람</h3>
+    
+    <p class="meta"><span class="author">김화진 외 11명 지음</span><br><span class="pub">북다 · 2026.02.27</span></p>
+    <p class="sub2 mulk-story">수록 단편 · 어느 순간을 가리키자면</p>
+    <p class="tags mulk-topics"><span class="mtag">단편(중)</span><span class="mtag">단편(고)</span><span class="mtag">성과 사랑</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>엠피쓰리에 음악을 담아 듣던 시절, 깊게 각인된 순간들이 고등학생인 동미, 석진에게 있다. 어떤 결함 속에서 그 시절을 절실히 참아내고 있지만 동미와 석진은 서로에 의해 달라지고 있고, 제대로 된 어른의 모습도 보여서 희망적이다. 
+한 권의 책으로 2024년에 먼저 발간되었다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『신경 쓰이는 사람』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『신경 쓰이는 사람』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="6" data-part-key="mulk-6" data-parts="mulk-6" data-rec="0" data-level="중2" data-key="W038" data-isbn="9791141609177" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 김누아의 가설 김누아의 가설 김누아의 가설 길상효 외 3명 지음, 송수연 엮음 길상효 문학동네 문학동네 2025.02.21 2025 중2 중2 단편(중) 겨울이면 동면에 들어가는 소년이 주인공, 동면종이 실제로 있나 싶을 정도로 몰입감 있게 읽히면서 학습과 관계에 어려움을 겪던 주인공이 친구들에게 자신이 동면종임을 말하기까지의 과정이 흥미롭고 따뜻하게 그려진다. 9791141609177 w038 38">
+  <div class="cover-wrap"><img class="cover" src="covers/W038.jpg" alt="『김누아의 가설』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">38</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중2">중2</span></div>
+    <h3 class="title">김누아의 가설</h3>
+    
+    <p class="meta"><span class="author">길상효 외 3명 지음, 송수연 엮음</span><br><span class="pub">문학동네 · 2025.02.21</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">단편(중)</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>겨울이면 동면에 들어가는 소년이 주인공, 동면종이 실제로 있나 싶을 정도로 몰입감 있게 읽히면서 학습과 관계에 어려움을 겪던 주인공이 친구들에게 자신이 동면종임을 말하기까지의 과정이 흥미롭고 따뜻하게 그려진다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『김누아의 가설』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『김누아의 가설』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="6" data-part-key="mulk-6" data-parts="mulk-6 mulk-9" data-rec="0" data-level="중3" data-key="W039" data-isbn="9791141602024" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 2025 제16회 젊은작가상 수상작품집 2025 제16회 젊은작가상수상작품집 2025 제16회 젊은작가상수상작품집 반의 반의 반 백온유 외 6명 지음 백온유 문학동네 문학동네 2025.04.02 2025 중3 중3 소설 소설 단편(중) 관계 가족, 친구 요양보호사의 도움을 받던 할머니 &#x27;영실&#x27;이 큰 돈을 잃어버리는 사건이 발생한다. &#x27;영실&#x27;의 딸인 &#x27;윤미&#x27;와 &#x27;윤미&#x27;의 딸인 &#x27;현진&#x27;이 이 일을 겪으며, 모녀 3대가 서로의 관계와 삶에 대해 생각하는 이야기다. 9791141602024 w039 39">
+  <div class="cover-wrap"><img class="cover" src="covers/W039.jpg" alt="『2025 제16회 젊은작가상 수상작품집』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">39</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중3">중3</span></div>
+    <h3 class="title">2025 제16회 젊은작가상 수상작품집</h3>
+    
+    <p class="meta"><span class="author">백온유 외 6명 지음</span><br><span class="pub">문학동네 · 2025.04.02</span></p>
+    <p class="sub2 mulk-story">수록 단편 · 반의 반의 반</p>
+    <p class="tags mulk-topics"><span class="mtag">단편(중)</span><span class="mtag">관계</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>요양보호사의 도움을 받던 할머니 &#x27;영실&#x27;이 큰 돈을 잃어버리는 사건이 발생한다. &#x27;영실&#x27;의 딸인 &#x27;윤미&#x27;와 &#x27;윤미&#x27;의 딸인 &#x27;현진&#x27;이 이 일을 겪으며, 모녀 3대가 서로의 관계와 삶에 대해 생각하는 이야기다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『2025 제16회 젊은작가상 수상작품집』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『2025 제16회 젊은작가상 수상작품집』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="6" data-part-key="mulk-6" data-parts="mulk-6 mulk-7" data-rec="0" data-level="중3·고1" data-key="W040" data-isbn="9791188343690" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 청년부에 미친 혜인이 청년부에 미친 혜인이 청년부에 미친 혜인이 오십팔키로 이오진 지음 이오진 제철소 제철소 2023.12.29 2023 중3·고1 중3 고1 단편(중) 단편(고) 헬스장에서 만난 두 고등학생의 대화로 전개되는 희곡. 왜 헬스장에 오게 되었나 하는 작은 대화에서 시작해 점점 더 큰 이야기와 사회문제로 확장되어 간다. 작품 속 사용된 은유를 파악하기에도 좋고, 사회적 문제(외모, 학교폭력, 세월호)와 연결해서 읽기도 좋다. 9791188343690 w040 40">
+  <div class="cover-wrap"><img class="cover" src="covers/W040.jpg" alt="『청년부에 미친 혜인이』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">40</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중3·고1">중3·고1</span></div>
+    <h3 class="title">청년부에 미친 혜인이</h3>
+    
+    <p class="meta"><span class="author">이오진 지음</span><br><span class="pub">제철소 · 2023.12.29</span></p>
+    <p class="sub2 mulk-story">수록 단편 · 오십팔키로</p>
+    <p class="tags mulk-topics"><span class="mtag">단편(중)</span><span class="mtag">단편(고)</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>헬스장에서 만난 두 고등학생의 대화로 전개되는 희곡. 왜 헬스장에 오게 되었나 하는 작은 대화에서 시작해 점점 더 큰 이야기와 사회문제로 확장되어 간다. 작품 속 사용된 은유를 파악하기에도 좋고, 사회적 문제(외모, 학교폭력, 세월호)와 연결해서 읽기도 좋다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『청년부에 미친 혜인이』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『청년부에 미친 혜인이』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="7" data-part-key="mulk-7" data-parts="mulk-7" data-rec="0" data-level="중3·고1" data-key="W041" data-isbn="9788956057842" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 당신 인생의 이야기 당신 인생의 이야기 당신 인생의 이야기 외모 지상주의에 대한 소고 테드 창 지음, 김상훈 옮김 테드 창 엘리 엘리 2016.10.14 2016 중3·고1 중3 고1 단편(고) 외모를 아름답게 보이도록 도와주는 장치를 낄 것인가 말 것인가로 학교 내 구성원들이 토론하는 목소리로 이루어진 소설. 진정한 아름다움과 자유란 무엇인가에 대해 학생들이 진지하게 고민하고 흥미롭게 토론할 수 있다. 9788956057842 w041 41">
+  <div class="cover-wrap"><img class="cover" src="covers/W041.jpg" alt="『당신 인생의 이야기』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">41</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중3·고1">중3·고1</span></div>
+    <h3 class="title">당신 인생의 이야기</h3>
+    
+    <p class="meta"><span class="author">테드 창 지음, 김상훈 옮김</span><br><span class="pub">엘리 · 2016.10.14</span></p>
+    <p class="sub2 mulk-story">수록 단편 · 외모 지상주의에 대한 소고</p>
+    <p class="tags mulk-topics"><span class="mtag">단편(고)</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>외모를 아름답게 보이도록 도와주는 장치를 낄 것인가 말 것인가로 학교 내 구성원들이 토론하는 목소리로 이루어진 소설. 진정한 아름다움과 자유란 무엇인가에 대해 학생들이 진지하게 고민하고 흥미롭게 토론할 수 있다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『당신 인생의 이야기』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『당신 인생의 이야기』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="8" data-part-key="mulk-8" data-parts="mulk-8" data-rec="0" data-level="중3·고1" data-key="W042" data-isbn="9791188343874" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 과학하는 마음 과학하는 마음 과학하는 마음 임지한 지음, 김준연 사진 임지한 제철소 제철소 2025.09.29 2025 중3·고1 중3 고1 인터뷰 인터뷰 인터뷰 &quot;진로, 직업&quot; 어릴 적 과학자를 꿈꿨던 저자가 빙하, 돌고래, 끓는 물, 달 궤도 등을 연구하는 과학자 10명을 만나 무엇을 연구하는 마음에 대해 물었다. 연구하는 과학자를 꿈꾸는 학생에게 추천한다. 9791188343874 w042 42">
+  <div class="cover-wrap"><img class="cover" src="covers/W042.jpg" alt="『과학하는 마음』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">42</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중3·고1">중3·고1</span></div>
+    <h3 class="title">과학하는 마음</h3>
+    
+    <p class="meta"><span class="author">임지한 지음, 김준연 사진</span><br><span class="pub">제철소 · 2025.09.29</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">인터뷰</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>어릴 적 과학자를 꿈꿨던 저자가 빙하, 돌고래, 끓는 물, 달 궤도 등을 연구하는 과학자 10명을 만나 무엇을 연구하는 마음에 대해 물었다. 연구하는 과학자를 꿈꾸는 학생에게 추천한다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『과학하는 마음』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『과학하는 마음』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="8" data-part-key="mulk-8" data-parts="mulk-8 mulk-13 mulk-22" data-rec="0" data-level="중2" data-key="W043" data-isbn="9791188343812" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 아무튼, 인터뷰 아무튼, 인터뷰 아무튼, 인터뷰 은유 지음 은유 제철소 제철소 2025.06.18 2025 중2 중2 에세이 에세이 인터뷰 노동 언어 에세이 인터뷰 나는 내가 만난 사람의 총합이다- 라는 부제를 갖고 있다. 대상을 온 마음으로 만나는 작가의 인터뷰 방법이 친절하고 깊다. 인터뷰를 하려는 이에게 훌륭한 지침서가 될 것이다. 노동자를 인터뷰하며 마주한 노동에 대한 사유도 담겨 있다. 9791188343812 w043 43">
+  <div class="cover-wrap"><img class="cover" src="covers/W043.jpg" alt="『아무튼, 인터뷰』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">43</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중2">중2</span></div>
+    <h3 class="title">아무튼, 인터뷰</h3>
+    
+    <p class="meta"><span class="author">은유 지음</span><br><span class="pub">제철소 · 2025.06.18</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">인터뷰</span><span class="mtag">노동</span><span class="mtag">언어</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>나는 내가 만난 사람의 총합이다- 라는 부제를 갖고 있다. 대상을 온 마음으로 만나는 작가의 인터뷰 방법이 친절하고 깊다. 인터뷰를 하려는 이에게 훌륭한 지침서가 될 것이다. 노동자를 인터뷰하며 마주한 노동에 대한 사유도 담겨 있다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『아무튼, 인터뷰』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『아무튼, 인터뷰』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="8" data-part-key="mulk-8" data-parts="mulk-8 mulk-13" data-rec="0" data-level="중2" data-key="W044" data-isbn="9791172130268" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 나, 블루칼라 여자 나, 블루칼라 여자 나, 블루칼라 여자 박정연 지음, 황지현 사진 박정연 한겨레출판 한겨레출판 2024.03.05 2024 중2 중2 인터뷰집 인터뷰집 인터뷰 노동 노동, 여성인물 화물차 기사, 용접공, 목수, 주택 수리 기사 등 남성들만 일하던 직장에서 차별을 겪으면서도 당당히 살아온 여성 노동자들의 인터뷰집, 험한 일도 척척 해내는 언니들 이야기는 땀 냄새 물씬 나지만, 긍지와 자부심으로 빛난다. 9791172130268 w044 44">
+  <div class="cover-wrap"><img class="cover" src="covers/W044.jpg" alt="『나, 블루칼라 여자』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">44</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중2">중2</span></div>
+    <h3 class="title">나, 블루칼라 여자</h3>
+    
+    <p class="meta"><span class="author">박정연 지음, 황지현 사진</span><br><span class="pub">한겨레출판 · 2024.03.05</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">인터뷰</span><span class="mtag">노동</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>화물차 기사, 용접공, 목수, 주택 수리 기사 등 남성들만 일하던 직장에서 차별을 겪으면서도 당당히 살아온 여성 노동자들의 인터뷰집, 험한 일도 척척 해내는 언니들 이야기는 땀 냄새 물씬 나지만, 긍지와 자부심으로 빛난다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『나, 블루칼라 여자』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『나, 블루칼라 여자』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="9" data-part-key="mulk-9" data-parts="mulk-9" data-rec="0" data-level="중3" data-key="W045" data-isbn="9791141615055" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 쥬디 할머니 쥬디 할머니 쥬디 할머니 박완서 지음 박완서 문학동네 문학동네 2026.01.20 2026 중3 중3 소설집 소설집 관계 가족, 친구 박완서 작가의 단편소설 중 10편을 31명의 소설가가 선정하여 모은 단편소설집이다. 1970-90년대 우리 사회의 모습이 드러나는 소설로 삶에 대한 깊은 통찰을 통해 많은 것을 생각하게 된다. 9791141615055 w045 45">
+  <div class="cover-wrap"><img class="cover" src="covers/W045.jpg" alt="『쥬디 할머니』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">45</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중3">중3</span></div>
+    <h3 class="title">쥬디 할머니</h3>
+    
+    <p class="meta"><span class="author">박완서 지음</span><br><span class="pub">문학동네 · 2026.01.20</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">관계</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>박완서 작가의 단편소설 중 10편을 31명의 소설가가 선정하여 모은 단편소설집이다. 1970-90년대 우리 사회의 모습이 드러나는 소설로 삶에 대한 깊은 통찰을 통해 많은 것을 생각하게 된다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『쥬디 할머니』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『쥬디 할머니』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="9" data-part-key="mulk-9" data-parts="mulk-9" data-rec="0" data-level="중3" data-key="W046" data-isbn="9791169813990" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 못갖춘마디 못갖춘마디 못갖춘마디 채기성 지음 채기성 사계절 사계절 2025.10.30 2025 중3 중3 청소년소설 청소년소설 관계 죽음 사랑하는 사람을 잃은 슬픔을 음악으로 그려낸다. 소설 중간중간 나오는 노래 가사가 읽는 맛이 있고, 우리 사회의 재난과 참사를 살아 남은 자들의 위로와 연대로 감싸 안는다. 9791169813990 w046 46">
+  <div class="cover-wrap"><img class="cover" src="covers/W046.jpg" alt="『못갖춘마디』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">46</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중3">중3</span></div>
+    <h3 class="title">못갖춘마디</h3>
+    
+    <p class="meta"><span class="author">채기성 지음</span><br><span class="pub">사계절 · 2025.10.30</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">관계</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>사랑하는 사람을 잃은 슬픔을 음악으로 그려낸다. 소설 중간중간 나오는 노래 가사가 읽는 맛이 있고, 우리 사회의 재난과 참사를 살아 남은 자들의 위로와 연대로 감싸 안는다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『못갖춘마디』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『못갖춘마디』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="9" data-part-key="mulk-9" data-parts="mulk-9 mulk-19 mulk-21" data-rec="0" data-level="중3·고1" data-key="W047" data-isbn="9788958079477" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 그럼에도 파드되 그럼에도 파드되 그럼에도 파드되 나윤아 지음 나윤아 뜨인돌 뜨인돌 2023.02.10 2023 중3·고1 중3 고1 청소년소설 청소년소설 관계 사회문제 예술철학 관계 사회문제, 교육 예술 천재 발레리나이지만 학대 트라우마로 무대에 서지 못하는 주인공이 볼쇼이 발레단에서 나온 천재 동갑내기를 만나게 된다. 두 사람이 함께 추어야 하는 파드되를 통해 주인공은 자신에게 발레가 어떤 의미인지, 자신은 왜 무대에 서지 못했는지에 대해 고민하게 된다. 9788958079477 w047 47">
+  <div class="cover-wrap"><img class="cover" src="covers/W047.jpg" alt="『그럼에도 파드되』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">47</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중3·고1">중3·고1</span></div>
+    <h3 class="title">그럼에도 파드되</h3>
+    
+    <p class="meta"><span class="author">나윤아 지음</span><br><span class="pub">뜨인돌 · 2023.02.10</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">관계</span><span class="mtag">사회문제</span><span class="mtag">예술철학</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>천재 발레리나이지만 학대 트라우마로 무대에 서지 못하는 주인공이 볼쇼이 발레단에서 나온 천재 동갑내기를 만나게 된다. 두 사람이 함께 추어야 하는 파드되를 통해 주인공은 자신에게 발레가 어떤 의미인지, 자신은 왜 무대에 서지 못했는지에 대해 고민하게 된다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『그럼에도 파드되』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『그럼에도 파드되』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="9" data-part-key="mulk-9" data-parts="mulk-9" data-rec="0" data-level="중3·고1" data-key="W048" data-isbn="9788925576169" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 파수꾼 파수꾼 - 윤성현 각본집 파수꾼 - 윤성현 각본집 윤성현 각본집 윤성현 지음 윤성현 after(애프터) 애프터 2023.09.06 2023 중3·고1 중3 고1 희곡 희곡 관계 가족, 친구 절친한 세 친구 중 한 명의 죽음에 얽힌 진실을 찾아가는 이야기인 영화 &lt;파수꾼&gt;의 각본집. 스토리보드 제외 시나리오는 200쪽 정도. 남학생의 섬세한 심리와 관계를 볼 수 있다. 9788925576169 w048 48">
+  <div class="cover-wrap"><img class="cover" src="covers/W048.jpg" alt="『파수꾼』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">48</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중3·고1">중3·고1</span></div>
+    <h3 class="title">파수꾼</h3>
+    <p class="sub2 mulk-sub">윤성현 각본집</p>
+    <p class="meta"><span class="author">윤성현 지음</span><br><span class="pub">after(애프터) · 2023.09.06</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">관계</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>절친한 세 친구 중 한 명의 죽음에 얽힌 진실을 찾아가는 이야기인 영화 &lt;파수꾼&gt;의 각본집. 스토리보드 제외 시나리오는 200쪽 정도. 남학생의 섬세한 심리와 관계를 볼 수 있다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『파수꾼』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『파수꾼』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="9" data-part-key="mulk-9" data-parts="mulk-9" data-rec="0" data-level="중3" data-key="W049" data-isbn="9788932030616" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 유년의 뜰 유년의 뜰 유년의 뜰 오정희 지음 오정희 문학과지성사 문학과 지성사 2017.12.15 2017 중3 중3 소설집 소설집 관계 가족, 친구 오정희 작가의 단편소설을 묶은 책이다. 1970-80년대를 배경으로 하여 여성 주인공들의 내면을 섬세하게 펼쳐보이는 소설이다. 작품을 통해 당시 사회의 여러 문제들을 생각해 볼 수 있다. 9788932030616 w049 49">
+  <div class="cover-wrap"><img class="cover" src="covers/W049.jpg" alt="『유년의 뜰』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">49</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중3">중3</span></div>
+    <h3 class="title">유년의 뜰</h3>
+    
+    <p class="meta"><span class="author">오정희 지음</span><br><span class="pub">문학과지성사 · 2017.12.15</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">관계</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>오정희 작가의 단편소설을 묶은 책이다. 1970-80년대를 배경으로 하여 여성 주인공들의 내면을 섬세하게 펼쳐보이는 소설이다. 작품을 통해 당시 사회의 여러 문제들을 생각해 볼 수 있다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『유년의 뜰』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『유년의 뜰』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="11" data-part-key="mulk-11" data-parts="mulk-11" data-rec="0" data-level="중3·고1" data-key="W050" data-isbn="9788936480813" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 그래도 되는 차별은 없다 그래도 되는 차별은 없다 그래도 되는 차별은 없다 공익인권법재단 공감 지음 공감 창비 창비 2025.05.30 2025 중3·고1 중3 고1 인문사회 인문사회 인권 인권 소수 인권을 위한 무료 변론을 하는 인권변호사들의 이야기다. 아이들이 나만 잘살면 돼요. 라고 이야기하는 이유가 사실은 몰라서 그렇다는 것을 알았다. 타인에 대한 관심을 시작할 수 있는 책. 9788936480813 w050 50">
+  <div class="cover-wrap"><img class="cover" src="covers/W050.jpg" alt="『그래도 되는 차별은 없다』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">50</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중3·고1">중3·고1</span></div>
+    <h3 class="title">그래도 되는 차별은 없다</h3>
+    
+    <p class="meta"><span class="author">공익인권법재단 공감 지음</span><br><span class="pub">창비 · 2025.05.30</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">인권</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>소수 인권을 위한 무료 변론을 하는 인권변호사들의 이야기다. 아이들이 나만 잘살면 돼요. 라고 이야기하는 이유가 사실은 몰라서 그렇다는 것을 알았다. 타인에 대한 관심을 시작할 수 있는 책.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『그래도 되는 차별은 없다』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『그래도 되는 차별은 없다』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="11" data-part-key="mulk-11" data-parts="mulk-11 mulk-22" data-rec="0" data-level="중3·고1" data-key="W051" data-isbn="9791170870425" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 너의 목소리를 보여 줘 1 너의 목소리를 보여 줘 1:수어의 섬, 마서스비니어드 너의 목소리를 보여 줘 1:수어의 섬, 마서스비니어드 수어의 섬, 마서스비니어드 앤 클레어 르조트 지음, 조응주 옮김 앤 클레어 르조트 휴머니스트 휴머니스트 2023.09.11 2023 중3·고1 중3 고1 청소년소설 청소년소설 인권 언어 인권, 언어 언어 농인이 대다수인 칠마크에서 나고 자란 메리가 본토로 가게 되면서 균열을 겪는 이야기. 실제 선천적 청각장애인 인구가 많아 섬 주민 모두 수어를 구사했던 19세기 마서스비니어드섬을 배경으로 한다. 9791170870425 w051 51">
+  <div class="cover-wrap"><img class="cover" src="covers/W051.jpg" alt="『너의 목소리를 보여 줘 1』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">51</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중3·고1">중3·고1</span></div>
+    <h3 class="title">너의 목소리를 보여 줘 1</h3>
+    <p class="sub2 mulk-sub">수어의 섬, 마서스비니어드</p>
+    <p class="meta"><span class="author">앤 클레어 르조트 지음, 조응주 옮김</span><br><span class="pub">휴머니스트 · 2023.09.11</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">인권</span><span class="mtag">언어</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>농인이 대다수인 칠마크에서 나고 자란 메리가 본토로 가게 되면서 균열을 겪는 이야기. 실제 선천적 청각장애인 인구가 많아 섬 주민 모두 수어를 구사했던 19세기 마서스비니어드섬을 배경으로 한다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『너의 목소리를 보여 줘 1』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『너의 목소리를 보여 줘 1』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="11" data-part-key="mulk-11" data-parts="mulk-11 mulk-22" data-rec="0" data-level="중3·고1" data-key="W052" data-isbn="9791170870890" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 너의 목소리를 보여 줘 2 너의 목소리를 보여 줘 2: 베일 저택의 비밀 너의 목소리를 보여 줘 2: 베일 저택의 비밀 베일 저택의 비밀 앤 클레어 르조트 지음, 조응주 옮김 앤 클레어 르조트 휴머니스트 휴머니스트 2023.12.18 2023 중3·고1 중3 고1 청소년소설 청소년소설 인권 언어 인권, 언어 언어 주인공 메리가 스스로 칠마크를 벗어나 농인 아이를 가르치면서 새로운 세상을 만난다. 장애뿐만 아니라 젠더, 인종, 계급이 무수히 교차된다. 9791170870890 w052 52">
+  <div class="cover-wrap"><img class="cover" src="covers/W052.jpg" alt="『너의 목소리를 보여 줘 2』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">52</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중3·고1">중3·고1</span></div>
+    <h3 class="title">너의 목소리를 보여 줘 2</h3>
+    <p class="sub2 mulk-sub">베일 저택의 비밀</p>
+    <p class="meta"><span class="author">앤 클레어 르조트 지음, 조응주 옮김</span><br><span class="pub">휴머니스트 · 2023.12.18</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">인권</span><span class="mtag">언어</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>주인공 메리가 스스로 칠마크를 벗어나 농인 아이를 가르치면서 새로운 세상을 만난다. 장애뿐만 아니라 젠더, 인종, 계급이 무수히 교차된다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『너의 목소리를 보여 줘 2』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『너의 목소리를 보여 줘 2』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="12" data-part-key="mulk-12" data-parts="mulk-12" data-rec="0" data-level="중3" data-key="W053" data-isbn="9791169813839" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 슬픔의 틈새 슬픔의 틈새 슬픔의 틈새 이금이 지음 이금이 사계절 사계절 2025.08.15 2025 중3 중3 청소년소설 청소년소설 역사 작가의 일제강점기 여성 디아스포라 3부작 중 마지막 작품. 1940년대 사할린으로 이주한 1931년생 소녀 주단옥이 자신의 삶을 뜨겁게 주체적으로 살아내는 모습이 마음을 울린다. 9791169813839 w053 53">
+  <div class="cover-wrap"><img class="cover" src="covers/W053.jpg" alt="『슬픔의 틈새』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">53</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중3">중3</span></div>
+    <h3 class="title">슬픔의 틈새</h3>
+    
+    <p class="meta"><span class="author">이금이 지음</span><br><span class="pub">사계절 · 2025.08.15</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">역사</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>작가의 일제강점기 여성 디아스포라 3부작 중 마지막 작품. 1940년대 사할린으로 이주한 1931년생 소녀 주단옥이 자신의 삶을 뜨겁게 주체적으로 살아내는 모습이 마음을 울린다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『슬픔의 틈새』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『슬픔의 틈새』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="13" data-part-key="mulk-13" data-parts="mulk-13" data-rec="0" data-level="중2" data-key="W054" data-isbn="9791155818299" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 나는 북경의 택배기사입니다 나는 북경의 택배기사입니다 나는 북경의 택배기사입니다 후안옌 지음, 문현선 옮김 후안옌 윌북 윌북 2025.07.30 2025 중2 중2 에세이 에세이 노동 택배기사의 삶을 통해 오늘의 도시가 어떤 노동 위에 굴러가는지를 생생하게 보여주는 에세이다. 자본주의 사회에서 가장 필요하지만 가장 낮은 대우를 받는 노동의 현실을 마주하게 한다. 9791155818299 w054 54">
+  <div class="cover-wrap"><img class="cover" src="covers/W054.jpg" alt="『나는 북경의 택배기사입니다』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">54</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중2">중2</span></div>
+    <h3 class="title">나는 북경의 택배기사입니다</h3>
+    
+    <p class="meta"><span class="author">후안옌 지음, 문현선 옮김</span><br><span class="pub">윌북 · 2025.07.30</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">노동</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>택배기사의 삶을 통해 오늘의 도시가 어떤 노동 위에 굴러가는지를 생생하게 보여주는 에세이다. 자본주의 사회에서 가장 필요하지만 가장 낮은 대우를 받는 노동의 현실을 마주하게 한다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『나는 북경의 택배기사입니다』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『나는 북경의 택배기사입니다』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="14" data-part-key="mulk-14" data-parts="mulk-14" data-rec="0" data-level="중2" data-key="W055" data-isbn="9791193378519" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 나의 첫 금융 공부 나의 첫 금융 공부 나의 첫 금융 공부 이완배 지음 이완배 북트리거 북트리거 2025.08.14 2025 중2 중2 경제 경제 경제 금융생활, 투자, 주식 주식, 채권, 펀드 등 금융시장에 대해 청소년 눈높이에서 소개한 책이지만 금융 시장의 개념이 어려운 어른들이 읽어도 좋다. 9791193378519 w055 55">
+  <div class="cover-wrap"><img class="cover" src="covers/W055.jpg" alt="『나의 첫 금융 공부』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">55</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중2">중2</span></div>
+    <h3 class="title">나의 첫 금융 공부</h3>
+    
+    <p class="meta"><span class="author">이완배 지음</span><br><span class="pub">북트리거 · 2025.08.14</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">경제</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>주식, 채권, 펀드 등 금융시장에 대해 청소년 눈높이에서 소개한 책이지만 금융 시장의 개념이 어려운 어른들이 읽어도 좋다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『나의 첫 금융 공부』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『나의 첫 금융 공부』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="14" data-part-key="mulk-14" data-parts="mulk-14" data-rec="0" data-level="중1" data-key="W056" data-isbn="9791170873518" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 오늘부터 머니 챌린지! 오늘부터 머니 챌린지 오늘부터 머니 챌린지 김나영 지음 김나영 휴머니스트 휴머니스트 2025.06.23 2025 중1 중1 경제 경제 경제 금융생활 10대가 궁금해하는 돈에 관한 질문들에 답해준다. 첫 알바 시작 전에 알아야 할 것은 무엇인지, 10대가 엔터테인먼트 회사 주식에 투자할 수 있는지 등 일상 금융 생활 속 상식을 친절하게 소개한다. 9791170873518 w056 56">
+  <div class="cover-wrap"><img class="cover" src="covers/W056.jpg" alt="『오늘부터 머니 챌린지!』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">56</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중1">중1</span></div>
+    <h3 class="title">오늘부터 머니 챌린지!</h3>
+    
+    <p class="meta"><span class="author">김나영 지음</span><br><span class="pub">휴머니스트 · 2025.06.23</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">경제</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>10대가 궁금해하는 돈에 관한 질문들에 답해준다. 첫 알바 시작 전에 알아야 할 것은 무엇인지, 10대가 엔터테인먼트 회사 주식에 투자할 수 있는지 등 일상 금융 생활 속 상식을 친절하게 소개한다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『오늘부터 머니 챌린지!』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『오늘부터 머니 챌린지!』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="14" data-part-key="mulk-14" data-parts="mulk-14" data-rec="0" data-level="중3" data-key="W057" data-isbn="9791199401068" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 이 정도만 알면 되는 경제학 만화 이 정도만 알면 되는 경제학 만화 이 정도만 알면 되는 경제학 만화 김상현 지음 김상현 빅피시 빅피시 2025.09.29 2025 중3 중3 경제 경제 경제 경제학 이런 것도 경제학인가 싶을 만한 질문에 대한 답을 대학원은 늘 열려있다고 말하는 괴짜 문어괴물 교수가 등장해 알려준다. 중간중간 등장하는 경제학자나 투자가들의 명언, 상담자와 문어교수의 유머 가득한 티키타카도 책의 매력으로 꼽을 수 있다. 9791199401068 w057 57">
+  <div class="cover-wrap"><img class="cover" src="covers/W057.jpg" alt="『이 정도만 알면 되는 경제학 만화』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">57</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중3">중3</span></div>
+    <h3 class="title">이 정도만 알면 되는 경제학 만화</h3>
+    
+    <p class="meta"><span class="author">김상현 지음</span><br><span class="pub">빅피시 · 2025.09.29</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">경제</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>이런 것도 경제학인가 싶을 만한 질문에 대한 답을 대학원은 늘 열려있다고 말하는 괴짜 문어괴물 교수가 등장해 알려준다. 중간중간 등장하는 경제학자나 투자가들의 명언, 상담자와 문어교수의 유머 가득한 티키타카도 책의 매력으로 꼽을 수 있다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『이 정도만 알면 되는 경제학 만화』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『이 정도만 알면 되는 경제학 만화』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="14" data-part-key="mulk-14" data-parts="mulk-14" data-rec="0" data-level="중1" data-key="W058" data-isbn="9791165735821" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 돈의 모든 것 돈의 모든 것 돈의 모든 것 김성호 지음, 박상훈 그림 김성호 천개의바람 천개의바람 2024.11.22 2024 중1 중1 경제 경제 경제 금융생활 미국은 빚이 많아도 괜찮을까? 내가 번 돈을 남을 위해 써야할까? 그 상황에서 할 만한 적절한 인물의 대사와 그림을 빌려 알기 쉽게 설명해준다. 부록으로 돈에 관한 역사적 상식도 얻을 수 있다. 9791165735821 w058 58">
+  <div class="cover-wrap"><img class="cover" src="covers/W058.jpg" alt="『돈의 모든 것』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">58</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중1">중1</span></div>
+    <h3 class="title">돈의 모든 것</h3>
+    
+    <p class="meta"><span class="author">김성호 지음, 박상훈 그림</span><br><span class="pub">천개의바람 · 2024.11.22</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">경제</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>미국은 빚이 많아도 괜찮을까? 내가 번 돈을 남을 위해 써야할까? 그 상황에서 할 만한 적절한 인물의 대사와 그림을 빌려 알기 쉽게 설명해준다. 부록으로 돈에 관한 역사적 상식도 얻을 수 있다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『돈의 모든 것』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『돈의 모든 것』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="14" data-part-key="mulk-14" data-parts="mulk-14" data-rec="0" data-level="중1" data-key="W059" data-isbn="9791194028147" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 부자가 되고 싶은 십 대에게 부자가 되고 싶은 십 대에게 부자가 되고 싶은 십 대에게 토비아스 클로스터만 지음, 클레어 렌코바 그림, 전은경 옮김 토비아스 클로스터만 라임 라임 2024.08.26 2024 중1 중1 경제 경제 경제 경제, 투자 경제책인데 들어가는 말을 읽고 있으면 저자의 삶에서 비극과 희극을 오가는 문학적 서사를 느낄 수 있다. 주식, 보험, 금융 등 다른 경제 책과 비슷한 주제를 다루면서도, 인생을 살며 느낀 바를 시니컬한 문체로 알려주는 점이 매력적이다. 9791194028147 w059 59">
+  <div class="cover-wrap"><img class="cover" src="covers/W059.jpg" alt="『부자가 되고 싶은 십 대에게』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">59</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중1">중1</span></div>
+    <h3 class="title">부자가 되고 싶은 십 대에게</h3>
+    
+    <p class="meta"><span class="author">토비아스 클로스터만 지음, 클레어 렌코바 그림, 전은경 옮김</span><br><span class="pub">라임 · 2024.08.26</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">경제</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>경제책인데 들어가는 말을 읽고 있으면 저자의 삶에서 비극과 희극을 오가는 문학적 서사를 느낄 수 있다. 주식, 보험, 금융 등 다른 경제 책과 비슷한 주제를 다루면서도, 인생을 살며 느낀 바를 시니컬한 문체로 알려주는 점이 매력적이다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『부자가 되고 싶은 십 대에게』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『부자가 되고 싶은 십 대에게』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="15" data-part-key="mulk-15" data-parts="mulk-15" data-rec="0" data-level="중3·고1" data-key="W060" data-isbn="9791170873396" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 오늘부터 나를 칭찬하기로 했다 오늘부터 나를 칭찬하기로 했다 오늘부터 나를 칭찬하기로 했다 김키미 지음 김키미 휴머니스트 휴머니스트 2025.06.02 2025 중3·고1 중3 고1 에세이 에세이 몸과 마음 마음 칭찬일기는 감사일기와는 다르다. 사소한 것부터 칭찬을 하면서 나를 긍정하고, 더 나은 나를 기대하게 한다. &quot;모두가 다르게 가지고 태어난 것을 당당하게 자랑하&quot;는 것을 지향한다. 9791170873396 w060 60">
+  <div class="cover-wrap"><img class="cover" src="covers/W060.jpg" alt="『오늘부터 나를 칭찬하기로 했다』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">60</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중3·고1">중3·고1</span></div>
+    <h3 class="title">오늘부터 나를 칭찬하기로 했다</h3>
+    
+    <p class="meta"><span class="author">김키미 지음</span><br><span class="pub">휴머니스트 · 2025.06.02</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">몸과 마음</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>칭찬일기는 감사일기와는 다르다. 사소한 것부터 칭찬을 하면서 나를 긍정하고, 더 나은 나를 기대하게 한다. &quot;모두가 다르게 가지고 태어난 것을 당당하게 자랑하&quot;는 것을 지향한다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『오늘부터 나를 칭찬하기로 했다』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『오늘부터 나를 칭찬하기로 했다』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="15" data-part-key="mulk-15" data-parts="mulk-15" data-rec="0" data-level="중3" data-key="W061" data-isbn="9791167553171" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 유리를 삼키면 투명해질까 유리를 삼키면 투명해질까 유리를 삼키면 투명해질까 이진솔 지음 이진솔 우리학교 우리학교 2025.02.12 2025 중3 중3 인터뷰 인터뷰 몸과 마음 몸과 마음 섭식장애를 겪었던 저자가 심리상담을 공부하며 섭식장애와 함께 살고 있는 사람들을 만났다. 자기 부정이나 외모에 대한 사회적 시선이 병으로 나타날 때 그 고통을 조금이나마 이해해 볼 수 있는 책. 9791167553171 w061 61">
+  <div class="cover-wrap"><img class="cover" src="covers/W061.jpg" alt="『유리를 삼키면 투명해질까』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">61</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중3">중3</span></div>
+    <h3 class="title">유리를 삼키면 투명해질까</h3>
+    
+    <p class="meta"><span class="author">이진솔 지음</span><br><span class="pub">우리학교 · 2025.02.12</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">몸과 마음</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>섭식장애를 겪었던 저자가 심리상담을 공부하며 섭식장애와 함께 살고 있는 사람들을 만났다. 자기 부정이나 외모에 대한 사회적 시선이 병으로 나타날 때 그 고통을 조금이나마 이해해 볼 수 있는 책.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『유리를 삼키면 투명해질까』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『유리를 삼키면 투명해질까』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="16" data-part-key="mulk-16" data-parts="mulk-16" data-rec="0" data-level="중1" data-key="W062" data-isbn="9791156123026" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 지도를 펼치고 전쟁 대신 평화 지도를 펼치고 전쟁 대신 평화 지도를 펼치고 전쟁 대신 평화 유정애 지음, 김진 기획, 노영주 그림 유정애 푸른역사 푸른 역사 2025.08.19 2025 중1 중1 사회 사회 평화 전쟁, 평화 전쟁의 상처 속에서 평화의 의미를 되묻는 책이다. 팔레스타인, 라오스, 에리트레아, 시리아 등의 사례를 통해 전쟁이 남긴 상처와 그 속에서도 평화를 향해 나아가는 사람들의 노력을 담고 있다. 9791156123026 w062 62">
+  <div class="cover-wrap"><img class="cover" src="covers/W062.jpg" alt="『지도를 펼치고 전쟁 대신 평화』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">62</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중1">중1</span></div>
+    <h3 class="title">지도를 펼치고 전쟁 대신 평화</h3>
+    
+    <p class="meta"><span class="author">유정애 지음, 김진 기획, 노영주 그림</span><br><span class="pub">푸른역사 · 2025.08.19</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">평화</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>전쟁의 상처 속에서 평화의 의미를 되묻는 책이다. 팔레스타인, 라오스, 에리트레아, 시리아 등의 사례를 통해 전쟁이 남긴 상처와 그 속에서도 평화를 향해 나아가는 사람들의 노력을 담고 있다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『지도를 펼치고 전쟁 대신 평화』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『지도를 펼치고 전쟁 대신 평화』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="16" data-part-key="mulk-16" data-parts="mulk-16" data-rec="0" data-level="중1" data-key="W063" data-isbn="9791156123019" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 지도를 펼치고 차별 대신 평등 지도를 펼치고 차별 대신 평등 지도를 펼치고 차별 대신 평등 유정애 지음, 김진 기획, 노영주 그림 유정애 푸른역사 푸른 역사 2025.08.19 2025 중1 중1 사회 사회 평화 전쟁, 평화 40년 동안 28개국에서 활동한 ngo 활동가의 생생한 현장 이야기. 남아프리카공화국, 미국, 이란, 베트남 등의 사례를 통해 여전히 존재하는 인종, 성, 민족 차별의 현실을 보여준다. 9791156123019 w063 63">
+  <div class="cover-wrap"><img class="cover" src="covers/W063.jpg" alt="『지도를 펼치고 차별 대신 평등』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">63</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중1">중1</span></div>
+    <h3 class="title">지도를 펼치고 차별 대신 평등</h3>
+    
+    <p class="meta"><span class="author">유정애 지음, 김진 기획, 노영주 그림</span><br><span class="pub">푸른역사 · 2025.08.19</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">평화</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>40년 동안 28개국에서 활동한 NGO 활동가의 생생한 현장 이야기. 남아프리카공화국, 미국, 이란, 베트남 등의 사례를 통해 여전히 존재하는 인종, 성, 민족 차별의 현실을 보여준다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『지도를 펼치고 차별 대신 평등』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『지도를 펼치고 차별 대신 평등』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="17" data-part-key="mulk-17" data-parts="mulk-17 mulk-18" data-rec="0" data-level="중1" data-key="W064" data-isbn="9791194028482" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 그린플루언서 그린플루언서 그린플루언서 타니아 로이드 치 지음, 이계순 옮김 타니아 로이드 치 라임 라임 2025.06.12 2025 중1 중1 청소년소설 청소년소설 기후환경생태 언론미디어 환경운동 유튜브 ‘기후 위기, 환경 운동, 비건’이라는 주제를 평범한 중학생들의 삶에 잘 녹여냈다. 유튜브 영상이나 인스타그램으로 다른 사람의 관심을 받고 싶어하는 10대 청소년들의 삶이 잘 나타나 있어 공감이 많이 된다. 9791194028482 w064 64">
+  <div class="cover-wrap"><img class="cover" src="covers/W064.jpg" alt="『그린플루언서』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">64</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중1">중1</span></div>
+    <h3 class="title">그린플루언서</h3>
+    
+    <p class="meta"><span class="author">타니아 로이드 치 지음, 이계순 옮김</span><br><span class="pub">라임 · 2025.06.12</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">기후환경생태</span><span class="mtag">언론미디어</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>‘기후 위기, 환경 운동, 비건’이라는 주제를 평범한 중학생들의 삶에 잘 녹여냈다. 유튜브 영상이나 인스타그램으로 다른 사람의 관심을 받고 싶어하는 10대 청소년들의 삶이 잘 나타나 있어 공감이 많이 된다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『그린플루언서』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『그린플루언서』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="17" data-part-key="mulk-17" data-parts="mulk-17 mulk-20" data-rec="0" data-level="중1" data-key="W065" data-isbn="9791171713035" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 꿀벌이 멸종할까 봐 꿀벌이 멸종할까 봐 꿀벌이 멸종할까 봐 꿀벌이 멸종할까봐 김영호 지음, 이수현 그림 김영호 위즈덤하우스 위즈덤하우스 2024.11.27 2024 중1 중1 과학 과학 기후환경생태 자연과학 환경 꿀벌 실종 사건의 원인을 살펴보며 환경 파괴에 대해 생각해 볼 수 있는 책으로, 과학자의 탐구 방법과 과학적 지식을 알기 쉽게 설명한다. 9791171713035 w065 65">
+  <div class="cover-wrap"><img class="cover" src="covers/W065.jpg" alt="『꿀벌이 멸종할까 봐』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">65</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중1">중1</span></div>
+    <h3 class="title">꿀벌이 멸종할까 봐</h3>
+    
+    <p class="meta"><span class="author">김영호 지음, 이수현 그림</span><br><span class="pub">위즈덤하우스 · 2024.11.27</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">기후환경생태</span><span class="mtag">자연과학</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>꿀벌 실종 사건의 원인을 살펴보며 환경 파괴에 대해 생각해 볼 수 있는 책으로, 과학자의 탐구 방법과 과학적 지식을 알기 쉽게 설명한다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『꿀벌이 멸종할까 봐』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『꿀벌이 멸종할까 봐』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="17" data-part-key="mulk-17" data-parts="mulk-17" data-rec="0" data-level="중1" data-key="W066" data-isbn="9791130652955" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 즐거운 소음 즐거운 소음 즐거운 소음 폴 플라이시먼 지음, 에릭 베도스 그림, 정지인 옮김 폴 플리아시먼 글, 에릭 베도스 그림 다산어린이 다산어린이 2024.05.28 2024 중1 중1 그림책 그림책 기후환경생태 기후, 환경, 생태 두 사람이 함께 듀엣으로 &#x27;낭송&#x27;해야 비로소 완성되는 시. 곤충의 세계로 바라보는 시선이 새롭고 다정하다. 학생들과 자연(운동장)으로 나가 채집, 관찰하고, 듀엣시를 창작할 수 있다. 9791130652955 w066 66">
+  <div class="cover-wrap"><img class="cover" src="covers/W066.jpg" alt="『즐거운 소음』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">66</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중1">중1</span></div>
+    <h3 class="title">즐거운 소음</h3>
+    
+    <p class="meta"><span class="author">폴 플라이시먼 지음, 에릭 베도스 그림, 정지인 옮김</span><br><span class="pub">다산어린이 · 2024.05.28</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">기후환경생태</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>두 사람이 함께 듀엣으로 &#x27;낭송&#x27;해야 비로소 완성되는 시. 곤충의 세계로 바라보는 시선이 새롭고 다정하다. 학생들과 자연(운동장)으로 나가 채집, 관찰하고, 듀엣시를 창작할 수 있다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『즐거운 소음』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『즐거운 소음』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="17" data-part-key="mulk-17" data-parts="mulk-17" data-rec="0" data-level="중3·고1" data-key="W067" data-isbn="9791130655017" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 찬란한 멸종 찬란한 멸종 찬란한 멸종 이정모 지음 이정모 다산북스 다산북 2024.08.07 2024 중3·고1 중3 고1 과학 과학 기후환경생태 환경, 동물 기후 위기와 인류의 멸종 위기에 대한 이야기를 공룡, 산호초, 범고래 등의 시점으로 유쾌하고 익살스럽게 풀어 쓴 책. 다소 두껍지만 술술 읽힌다. 9791130655017 w067 67">
+  <div class="cover-wrap"><img class="cover" src="covers/W067.jpg" alt="『찬란한 멸종』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">67</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중3·고1">중3·고1</span></div>
+    <h3 class="title">찬란한 멸종</h3>
+    
+    <p class="meta"><span class="author">이정모 지음</span><br><span class="pub">다산북스 · 2024.08.07</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">기후환경생태</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>기후 위기와 인류의 멸종 위기에 대한 이야기를 공룡, 산호초, 범고래 등의 시점으로 유쾌하고 익살스럽게 풀어 쓴 책. 다소 두껍지만 술술 읽힌다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『찬란한 멸종』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『찬란한 멸종』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="17" data-part-key="mulk-17" data-parts="mulk-17" data-rec="0" data-level="중3·고1" data-key="W068" data-isbn="9791189356576" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 절멸 절멸 절멸 정혜윤 외 34명 지음, 이동시 엮음 정혜윤 외 워크룸프레스 워크룸 프레스 2021.07.15 2021 중3·고1 중3 고1 인문/사회 인문/사회 기후환경생태 환경, 동물권 작가, 예술가, 시인, 활동가들이 동물의 목소리로 시국 선언을 한다. &#x27;쓰레기와 동물과 시&#x27;를 주제로 창작한 작품도 실려 있는데 생태 환경 수업에서 다루기 좋다. 9791189356576 w068 68">
+  <div class="cover-wrap"><img class="cover" src="covers/W068.jpg" alt="『절멸』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">68</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중3·고1">중3·고1</span></div>
+    <h3 class="title">절멸</h3>
+    
+    <p class="meta"><span class="author">정혜윤 외 34명 지음, 이동시 엮음</span><br><span class="pub">워크룸프레스 · 2021.07.15</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">기후환경생태</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>작가, 예술가, 시인, 활동가들이 동물의 목소리로 시국 선언을 한다. &#x27;쓰레기와 동물과 시&#x27;를 주제로 창작한 작품도 실려 있는데 생태 환경 수업에서 다루기 좋다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『절멸』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『절멸』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="18" data-part-key="mulk-18" data-parts="mulk-18" data-rec="0" data-level="중1" data-key="W069" data-isbn="9788964965313" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 좋아요? 그럼 팔로우! 좋아요? 그럼 팔로우! 좋아요? 그럼 팔로우! 귀르반 크리스타나자야 지음, 조제프 팔종 그림, 권지현 옮김 글: 귀르반 크리스타나자야, 그림: 조제프 팔종 탐 탐 2025.06.10 2025 중1 중1 만화 만화 언론미디어 sns 주인공이 sns 인플루언서가 되어보는 실험을 하면서, 이 세계의 구조와 문제점을 만화 형태로 쉽고 재미있게 그리고 날카롭게 풀어낸다. 화려해 보이지만 자본주의 논리가 작용할 수밖에 없는 지점을 흥미로운 사례를 들어 이해시키고 sns를 한발짝 떨어져서 바라볼 수 있게 한다. 9788964965313 w069 69">
+  <div class="cover-wrap"><img class="cover" src="covers/W069.jpg" alt="『좋아요? 그럼 팔로우!』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">69</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중1">중1</span></div>
+    <h3 class="title">좋아요? 그럼 팔로우!</h3>
+    
+    <p class="meta"><span class="author">귀르반 크리스타나자야 지음, 조제프 팔종 그림, 권지현 옮김</span><br><span class="pub">탐 · 2025.06.10</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">언론미디어</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>주인공이 SNS 인플루언서가 되어보는 실험을 하면서, 이 세계의 구조와 문제점을 만화 형태로 쉽고 재미있게 그리고 날카롭게 풀어낸다. 화려해 보이지만 자본주의 논리가 작용할 수밖에 없는 지점을 흥미로운 사례를 들어 이해시키고 SNS를 한발짝 떨어져서 바라볼 수 있게 한다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『좋아요? 그럼 팔로우!』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『좋아요? 그럼 팔로우!』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="18" data-part-key="mulk-18" data-parts="mulk-18" data-rec="0" data-level="중3" data-key="W070" data-isbn="9791188343744" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 아무튼, 라디오 아무튼, 라디오 아무튼, 라디오 이애월 지음 이애월 제철소 제철소 2024.10.07 2024 중3 중3 에세이 에세이 언론미디어 미디어 유쾌하다. 야자시간에 선생님 몰래 라디오 공개방송을 듣기 위한, 냄새나는 노력에 웃게 될 것이다. 그리고 다정하다. 라디오를 사랑하던 아이는 커서 방송 대본을 쓰는 작가가 되어 라디오 주파수로 사람들을 만나고 청취자를 위로하고 위로받는다. 아무튼, 라디오를 사랑하게 된다. 9791188343744 w070 70">
+  <div class="cover-wrap"><img class="cover" src="covers/W070.jpg" alt="『아무튼, 라디오』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">70</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중3">중3</span></div>
+    <h3 class="title">아무튼, 라디오</h3>
+    
+    <p class="meta"><span class="author">이애월 지음</span><br><span class="pub">제철소 · 2024.10.07</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">언론미디어</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>유쾌하다. 야자시간에 선생님 몰래 라디오 공개방송을 듣기 위한, 냄새나는 노력에 웃게 될 것이다. 그리고 다정하다. 라디오를 사랑하던 아이는 커서 방송 대본을 쓰는 작가가 되어 라디오 주파수로 사람들을 만나고 청취자를 위로하고 위로받는다. 아무튼, 라디오를 사랑하게 된다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『아무튼, 라디오』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『아무튼, 라디오』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="18" data-part-key="mulk-18" data-parts="mulk-18" data-rec="0" data-level="중2" data-key="W071" data-isbn="9791130681276" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 꿈은 없고요, 그냥 성공하고 싶습니다 꿈은 없고요, 그냥 성공하고 싶습니다 꿈은 없고요, 그냥 성공하고 싶습니다 홍민지 지음 홍민지 다산북스 다산북스 2022.03.21 2022 중2 중2 에세이 에세이 언론미디어 미디어 뉴미디어 ‘문명특급&#x27; 채널을 연출한 pd가 직업을 대하는 진지한 태도가 드러난다. 같은 세대로 살아온 아이돌을 어엿한 직업인으로 대하고, 꿈을 안 이뤄도 좋다고 말하며, 누가 누굴 키워줬다는 말을 끔찍히도 싫어하는 모습에서 크게 고개를 끄덕이게 된다. 9791130681276 w071 71">
+  <div class="cover-wrap"><img class="cover" src="covers/W071.jpg" alt="『꿈은 없고요, 그냥 성공하고 싶습니다』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">71</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중2">중2</span></div>
+    <h3 class="title">꿈은 없고요, 그냥 성공하고 싶습니다</h3>
+    
+    <p class="meta"><span class="author">홍민지 지음</span><br><span class="pub">다산북스 · 2022.03.21</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">언론미디어</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>뉴미디어 ‘문명특급&#x27; 채널을 연출한 PD가 직업을 대하는 진지한 태도가 드러난다. 같은 세대로 살아온 아이돌을 어엿한 직업인으로 대하고, 꿈을 안 이뤄도 좋다고 말하며, 누가 누굴 키워줬다는 말을 끔찍히도 싫어하는 모습에서 크게 고개를 끄덕이게 된다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『꿈은 없고요, 그냥 성공하고 싶습니다』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『꿈은 없고요, 그냥 성공하고 싶습니다』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="19" data-part-key="mulk-19" data-parts="mulk-19" data-rec="0" data-level="중3·고1" data-key="W072" data-isbn="9791198850263" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 커뮤니티에 입장하셨습니다 커뮤니티에 입장하셨습니다 커뮤니티에 입장하셨습니다 권성민 지음 권성민 돌고래 돌고래 2025.06.25 2025 중3·고1 중3 고1 사회 사회 사회문제 사회 리얼리티 쇼 &#x27;더 커뮤니티&#x27;를 제작한 피디인 저자가, 한국 사회의 문제들을 여러 사회학자들의 이론과 결부시켜 진단하고 나아갈 방향을 제시한다. 문제의식이 시의적절하고 균형감 있다. 9791198850263 w072 72">
+  <div class="cover-wrap"><img class="cover" src="covers/W072.jpg" alt="『커뮤니티에 입장하셨습니다』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">72</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중3·고1">중3·고1</span></div>
+    <h3 class="title">커뮤니티에 입장하셨습니다</h3>
+    
+    <p class="meta"><span class="author">권성민 지음</span><br><span class="pub">돌고래 · 2025.06.25</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">사회문제</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>리얼리티 쇼 &#x27;더 커뮤니티&#x27;를 제작한 피디인 저자가, 한국 사회의 문제들을 여러 사회학자들의 이론과 결부시켜 진단하고 나아갈 방향을 제시한다. 문제의식이 시의적절하고 균형감 있다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『커뮤니티에 입장하셨습니다』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『커뮤니티에 입장하셨습니다』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="19" data-part-key="mulk-19" data-parts="mulk-19" data-rec="0" data-level="중3·고1" data-key="W073" data-isbn="9791193378236" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 세상 멋져 보이는 것들의 사회학 세상 멋져 보이는 것들의 사회학 세상 멋져 보이는 것들의 사회학 오찬호 지음 오찬호 북트리거 북트리거 2024.07.15 2024 중3·고1 중3 고1 사회 사회 사회문제 사회 운동, 에어컨, 비행기 등 대체로 &#x27;세상 멋져 보이는 것들&#x27;의 이면을 파고들며, 사회학자의 예민하고 비판적인 시선을 통해 다른 시각에서 한번쯤 생각해 보게 한다. 9791193378236 w073 73">
+  <div class="cover-wrap"><img class="cover" src="covers/W073.jpg" alt="『세상 멋져 보이는 것들의 사회학』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">73</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중3·고1">중3·고1</span></div>
+    <h3 class="title">세상 멋져 보이는 것들의 사회학</h3>
+    
+    <p class="meta"><span class="author">오찬호 지음</span><br><span class="pub">북트리거 · 2024.07.15</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">사회문제</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>운동, 에어컨, 비행기 등 대체로 &#x27;세상 멋져 보이는 것들&#x27;의 이면을 파고들며, 사회학자의 예민하고 비판적인 시선을 통해 다른 시각에서 한번쯤 생각해 보게 한다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『세상 멋져 보이는 것들의 사회학』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『세상 멋져 보이는 것들의 사회학』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="19" data-part-key="mulk-19" data-parts="mulk-19" data-rec="0" data-level="중2" data-key="W074" data-isbn="9791167552419" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 왜 우리는 쉽게 잊고 비슷한 일은 반복될까요? 왜 우리는 쉽게 잊고 비슷한 일은 반복될까요? 왜 우리는 쉽게 잊고 비슷한 일은 반복될까요? 노명우 지음 노명우 우리학교 우리학교 2024.04.16 2024 중2 중2 사회 사회 사회문제 사회문제 세월호 참사부터 체르노빌 사고, 태안발전소 김용균의 죽음 등 사회적 참사와 재난을 다시 한 번 기억하는 책. 사회적 책임과 사회적 연대에 대해서 생각하게 된다. 9791167552419 w074 74">
+  <div class="cover-wrap"><img class="cover" src="covers/W074.jpg" alt="『왜 우리는 쉽게 잊고 비슷한 일은 반복될까요?』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">74</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중2">중2</span></div>
+    <h3 class="title">왜 우리는 쉽게 잊고 비슷한 일은 반복될까요?</h3>
+    
+    <p class="meta"><span class="author">노명우 지음</span><br><span class="pub">우리학교 · 2024.04.16</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">사회문제</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>세월호 참사부터 체르노빌 사고, 태안발전소 김용균의 죽음 등 사회적 참사와 재난을 다시 한 번 기억하는 책. 사회적 책임과 사회적 연대에 대해서 생각하게 된다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『왜 우리는 쉽게 잊고 비슷한 일은 반복될까요?』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『왜 우리는 쉽게 잊고 비슷한 일은 반복될까요?』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="19" data-part-key="mulk-19" data-parts="mulk-19" data-rec="0" data-level="중3·고1" data-key="W075" data-isbn="9791188215232" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 10대와 통하는 스포츠 이야기 10대와 통하는 스포츠 이야기 10대와 통하는 스포츠 이야기 탁민혁, 김윤진 지음 권일용, 고나무 철수와영희 철수와영희 2019.05.31 2019 중3·고1 중3 고1 사회 사회 사회문제 사회 스포츠와 관련된 현대 사회의 다양한 이야기를 다루었다. 스포츠 관련해서 진로를 생각하는 학생이 읽으면 운동 관련해서 교양을 풍부하게 쌓을 수 있다. 9791188215232 w075 75">
+  <div class="cover-wrap"><img class="cover" src="covers/W075.jpg" alt="『10대와 통하는 스포츠 이야기』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">75</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중3·고1">중3·고1</span></div>
+    <h3 class="title">10대와 통하는 스포츠 이야기</h3>
+    
+    <p class="meta"><span class="author">탁민혁, 김윤진 지음</span><br><span class="pub">철수와영희 · 2019.05.31</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">사회문제</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>스포츠와 관련된 현대 사회의 다양한 이야기를 다루었다. 스포츠 관련해서 진로를 생각하는 학생이 읽으면 운동 관련해서 교양을 풍부하게 쌓을 수 있다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『10대와 통하는 스포츠 이야기』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『10대와 통하는 스포츠 이야기』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="20" data-part-key="mulk-20" data-parts="mulk-20" data-rec="0" data-level="중2" data-key="W076" data-isbn="9791188717361" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 인공지능 윤리를 부탁해 인공지능 윤리를 부탁해 인공지능 윤리를 부탁해 허유선 지음 허유선 나무야 나무야 2024.06.20 2024 중2 중2 인공지능 인공지능 자연과학 과학 인공지능에 대한 기본 지식과 그 기술이 인간의 삶과 사회에 미치는 영향에 대해 사례와 비유를 통해 설명하고 있다. 꼭 알아야 할 개념을 쉬운 말로 풀어 썼으며 확장 질문과 토론 거리를 담고 있는 책이다. 9791188717361 w076 76">
+  <div class="cover-wrap"><img class="cover" src="covers/W076.jpg" alt="『인공지능 윤리를 부탁해』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">76</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중2">중2</span></div>
+    <h3 class="title">인공지능 윤리를 부탁해</h3>
+    
+    <p class="meta"><span class="author">허유선 지음</span><br><span class="pub">나무야 · 2024.06.20</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">자연과학</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>인공지능에 대한 기본 지식과 그 기술이 인간의 삶과 사회에 미치는 영향에 대해 사례와 비유를 통해 설명하고 있다. 꼭 알아야 할 개념을 쉬운 말로 풀어 썼으며 확장 질문과 토론 거리를 담고 있는 책이다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『인공지능 윤리를 부탁해』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『인공지능 윤리를 부탁해』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="21" data-part-key="mulk-21" data-parts="mulk-21" data-rec="0" data-level="중3" data-key="W077" data-isbn="9791170873754" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 주말엔 산사 주말엔 산사 주말엔 산사 윤설희 지음 윤설희 휴머니스트 휴머니스트 2025.09.01 2025 중3 중3 만화에세이 만화에세이 예술철학 건축 디자이너가 5년 동안 주말마다 100곳이 넘는 산사를 찾아다니며 그곳을 깊이 들여다본 이야기를 펜 그림으로 담았다. 아름다운 자연 풍경과 고건축물인 절의 모습을 구석구석 살피며 해주는 건축 이야기도 재미있다. 감각적인 그림만큼 글도 훌륭하다. 9791170873754 w077 77">
+  <div class="cover-wrap"><img class="cover" src="covers/W077.jpg" alt="『주말엔 산사』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">77</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중3">중3</span></div>
+    <h3 class="title">주말엔 산사</h3>
+    
+    <p class="meta"><span class="author">윤설희 지음</span><br><span class="pub">휴머니스트 · 2025.09.01</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">예술철학</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>디자이너가 5년 동안 주말마다 100곳이 넘는 산사를 찾아다니며 그곳을 깊이 들여다본 이야기를 펜 그림으로 담았다. 아름다운 자연 풍경과 고건축물인 절의 모습을 구석구석 살피며 해주는 건축 이야기도 재미있다. 감각적인 그림만큼 글도 훌륭하다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『주말엔 산사』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『주말엔 산사』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="22" data-part-key="mulk-22" data-parts="mulk-22" data-rec="0" data-level="중2" data-key="W078" data-isbn="9791193156278" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 단어 줍는 소녀들 단어 줍는 소녀들 단어 줍는 소녀들 소피 캐머런 지음, 노지양 옮김 소피 캐머런 나무를심는사람들 나무를심는사람들 2025.06.30 2025 중2 중2 청소년소설 청소년소설 언어 언어 선택적 함묵증을 가진 나탈리와 영어에 서툰 갈라가 단어(구어)를 수집하면서 일어난 일들이 잔잔하게 펼쳐진다. 단어를 수집해서 시를 쓰며 친구들에게 희망과 위로를 주고 오해를 풀어가는 모습이 감동을 준다. 9791193156278 w078 78">
+  <div class="cover-wrap"><img class="cover" src="covers/W078.jpg" alt="『단어 줍는 소녀들』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">78</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중2">중2</span></div>
+    <h3 class="title">단어 줍는 소녀들</h3>
+    
+    <p class="meta"><span class="author">소피 캐머런 지음, 노지양 옮김</span><br><span class="pub">나무를심는사람들 · 2025.06.30</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">언어</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>선택적 함묵증을 가진 나탈리와 영어에 서툰 갈라가 단어(구어)를 수집하면서 일어난 일들이 잔잔하게 펼쳐진다. 단어를 수집해서 시를 쓰며 친구들에게 희망과 위로를 주고 오해를 풀어가는 모습이 감동을 준다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『단어 줍는 소녀들』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『단어 줍는 소녀들』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="22" data-part-key="mulk-22" data-parts="mulk-22" data-rec="0" data-level="중3" data-key="W079" data-isbn="9791167701091" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 한 줄 시 읽는 법 한 줄 시 읽는 법 한 줄 시 읽는 법 정수윤 지음 정수윤 유유 유유 2025.01.04 2025 중3 중3 에세이 에세이 언어 시 일본의 대표 정형시인 하이쿠를 소개하고 창작하는 법을 알려주는 책. 시란 무엇이며 언어적 형상화란 무엇을 뜻하는지를 엿볼 수 있다. 9791167701091 w079 79">
+  <div class="cover-wrap"><img class="cover" src="covers/W079.jpg" alt="『한 줄 시 읽는 법』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">79</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중3">중3</span></div>
+    <h3 class="title">한 줄 시 읽는 법</h3>
+    
+    <p class="meta"><span class="author">정수윤 지음</span><br><span class="pub">유유 · 2025.01.04</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">언어</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>일본의 대표 정형시인 하이쿠를 소개하고 창작하는 법을 알려주는 책. 시란 무엇이며 언어적 형상화란 무엇을 뜻하는지를 엿볼 수 있다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『한 줄 시 읽는 법』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『한 줄 시 읽는 법』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="22" data-part-key="mulk-22" data-parts="mulk-22" data-rec="0" data-level="중3·고1" data-key="W080" data-isbn="9791172100612" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 모든 단어에는 이야기가 있다 모든 단어에는 이야기가 있다 모든 단어에는 이야기가 있다 이진민 지음 이진민 동양북스(동양문고) 동양북스 2024.09.10 2024 중3·고1 중3 고1 인문 인문 언어 언어 저자가 독일에 머물면서 알게 된 흥미로운 독일어 단어와 이를 둘러싼 사유와 성찰을 담은 책이다. 언어에 대한 지평을 넓힐 수 있고 삶을 향한 작가의 따뜻한 시선을 배울 수 있다. 9791172100612 w080 80">
+  <div class="cover-wrap"><img class="cover" src="covers/W080.jpg" alt="『모든 단어에는 이야기가 있다』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">80</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중3·고1">중3·고1</span></div>
+    <h3 class="title">모든 단어에는 이야기가 있다</h3>
+    
+    <p class="meta"><span class="author">이진민 지음</span><br><span class="pub">동양북스(동양문고) · 2024.09.10</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">언어</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>저자가 독일에 머물면서 알게 된 흥미로운 독일어 단어와 이를 둘러싼 사유와 성찰을 담은 책이다. 언어에 대한 지평을 넓힐 수 있고 삶을 향한 작가의 따뜻한 시선을 배울 수 있다.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『모든 단어에는 이야기가 있다』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『모든 단어에는 이야기가 있다』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+<article class="card mulk" data-group="mulk" data-part="22" data-part-key="mulk-22" data-parts="mulk-22" data-rec="0" data-level="중2" data-key="W081" data-isbn="9791193344088" data-search="물꼬방 물꼬방 2026 물꼬방 추천도서 물꼬방 중등 신규 2026 물꼬방 중등 신규 중학생 추천 도서 2026 잉아의 순우리말 그림 사전 잉아의 순우리말 그림 사전 잉아의 순우리말 그림 사전 이인아 지음 이인아 쥬쥬베북스 쥬쥬베북스 2024.11.20 2024 중2 중2 언어학 언어학 언어 언어 순우리말의 뜻이나 상황을 표현한 그림-순우리말-[발음]-뜻-품사-관련된 이야기-활용 예문 순으로 배치되어 있다. 42개의 순우리말을 재밌는 그림으로 빚어 독자에게 알려준다. 순우리말도 그림도 너무나 귀여운 책. 9791193344088 w081 81">
+  <div class="cover-wrap"><img class="cover" src="covers/W081.jpg" alt="『잉아의 순우리말 그림 사전』 표지" loading="lazy" decoding="async" width="240"></div>
+  <div class="card-body">
+    <div class="badges"><span class="subj-badge mulk">물꼬방</span><span class="bno">81</span><span class="diff-badge lvl" title="물꼬방 권장 수준: 중2">중2</span></div>
+    <h3 class="title">잉아의 순우리말 그림 사전</h3>
+    
+    <p class="meta"><span class="author">이인아 지음</span><br><span class="pub">쥬쥬베북스 · 2024.11.20</span></p>
+    
+    <p class="tags mulk-topics"><span class="mtag">언어</span></p>
+    <p class="reason mulk-reason"><b>물꼬방 한마디</b>순우리말의 뜻이나 상황을 표현한 그림-순우리말-[발음]-뜻-품사-관련된 이야기-활용 예문 순으로 배치되어 있다. 42개의 순우리말을 재밌는 그림으로 빚어 독자에게 알려준다. 순우리말도 그림도 너무나 귀여운 책.</p>
+    <div class="card-acts"><button type="button" class="cact loan" data-act="loan" aria-label="『잉아의 순우리말 그림 사전』 도서관 대출 확인"><span class="cact-ico">📚</span><span class="cact-txt">도서관 대출 확인</span></button><button type="button" class="cact shelf" data-act="shelf" aria-pressed="false" aria-label="『잉아의 순우리말 그림 사전』 내 서재 담기"><span class="cact-ico">♡</span><span class="cact-txt">내 서재 담기</span></button></div>
+  </div>
+</article>
+  </div>
+</section>
+
   <div class="empty" id="emptyMsg">
     <div class="big">🔍</div>
     <h3 id="emptyTitle">조건에 맞는 책이 없습니다</h3>
@@ -4394,8 +5546,8 @@ body.sheet-open .toast.show{transform:translate(-50%,0)}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script>window.__MB_META = {"all": {"rec": 76, "intro": 61, "chall": 15, "excl": "수학 25권 · 과학 26권"}, "math": {"rec": 15, "intro": 8, "chall": 7, "excl": "수학 25권"}, "science": {"rec": 16, "intro": 10, "chall": 6, "excl": "과학 26권"}, "m100": {"rec": 14, "intro": 12, "chall": 2, "excl": "제외 없음"}, "chk": {"rec": 31, "intro": 31, "chall": 0, "excl": "제외 없음"}};</script>
+<script>window.__MB_META = {"all": {"rec": 76, "intro": 61, "chall": 15, "excl": "수학 25권 · 과학 26권"}, "math": {"rec": 15, "intro": 8, "chall": 7, "excl": "수학 25권"}, "science": {"rec": 16, "intro": 10, "chall": 6, "excl": "과학 26권"}, "m100": {"rec": 14, "intro": 12, "chall": 2, "excl": "제외 없음"}, "chk": {"rec": 31, "intro": 31, "chall": 0, "excl": "제외 없음"}, "mulk": {"rec": 0, "intro": 0, "chall": 0, "excl": "제외 없음"}};</script>
 <script src="libraries-kr.js?v=1" defer></script>
-<script src="app.js?v=7" defer></script>
+<script src="app.js?v=8" defer></script>
 </body>
 </html>
