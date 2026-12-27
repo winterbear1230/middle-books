@@ -18,7 +18,8 @@
     customBooks: PREFIX + 'customBooks', // 내 서재에 직접 추가한 책 목록 (이 기기에만)
     libFavs: PREFIX + 'libFavs',    // 즐겨찾기 도서관 key 목록
     lib: PREFIX + 'lib',            // 우리동네 도서관 key
-    avail: PREFIX + 'avail'         // 도서관 대출 가능 캐시 { libKey: { bookKey: {a,n,t} } }
+    avail: PREFIX + 'avail',        // 도서관 대출 가능 캐시 { libKey: { bookKey: {a,n,t} } }
+    read: PREFIX + 'read'           // ✅ 읽음 표시한 책 key 목록 (기본 337권 + 직접 추가한 책)
   };
   var AVAIL_TTL = 6 * 60 * 60 * 1000;  // 6시간
   var LIB_CHUNK = 8;                   // check_start 한 묶음 최대 권수
@@ -481,8 +482,9 @@
      ============================================================ */
   var state = {
     group: 'all', part: 'all', season: 'all', rec: false, q: '',
-    shelfOnly: false, availOnly: false,
+    shelfOnly: false, readOnly: false, availOnly: false,
     shelf: readShelf(),
+    read: [],
     customBooks: readCustomBooks(),
     editingId: null,
     favs: readFavs(),
@@ -494,6 +496,7 @@
     availRunSeq: 0, availRunning: false
   };
   state.customBooks.forEach(registerCustomBook);
+  state.read = readRead();   // 직접 추가한 책(registerCustomBook)까지 BOOKS에 올라온 뒤 읽습니다
 
   function readShelf() {
     var v = readJSON(KEYS.shelf, []);
@@ -501,6 +504,18 @@
     return v.filter(function (k) { return typeof k === 'string' && !!BOOKS[k] && !BOOKS[k].custom; });
   }
   function writeShelf() { writeJSON(KEYS.shelf, state.shelf.slice(0, 300)); }
+
+  /* ✅ 읽음 — mb.v1.read (이 기기에만 저장). 기본 337권 data-key + 직접 추가한 책 key('custom:…') */
+  function readRead() {
+    var v = readJSON(KEYS.read, []);
+    if (!Array.isArray(v)) return [];
+    var out = [], seen = {};
+    v.forEach(function (k) {
+      if (typeof k === 'string' && BOOKS[k] && !seen[k]) { seen[k] = 1; out.push(k); }
+    });
+    return out;
+  }
+  function writeRead() { writeJSON(KEYS.read, state.read.slice(0, 1000)); }
 
   /* 내 서재에 직접 추가한 책 — mb.v1.customBooks (이 기기에만 저장) */
   function readCustomBooks() {
@@ -619,12 +634,13 @@
     var recOk = !state.rec || c.dataset.rec === '1';
     var seasonOk = state.season === 'all' || c.dataset.season === state.season;
     var shelfOk = !state.shelfOnly || state.shelf.indexOf(c.dataset.key) >= 0;
+    var readOk = !state.readOnly || state.read.indexOf(c.dataset.key) >= 0;
     var qOk = true;
     if (toks.length) {
       var blob = c.dataset.search || '';
       for (var i = 0; i < toks.length; i++) { if (blob.indexOf(toks[i]) === -1) { qOk = false; break; } }
     }
-    return groupOk && partOk && seasonOk && recOk && shelfOk && qOk;
+    return groupOk && partOk && seasonOk && recOk && shelfOk && readOk && qOk;
   }
 
   function passesAvail(c) {
@@ -712,10 +728,11 @@
     exclBlocks.forEach(function (b) {
       b.classList.toggle('hidden', !(state.group === 'all' || state.group === b.dataset.exclBlock));
     });
-    exclPanel.classList.toggle('hidden', state.shelfOnly || state.group === 'm100' || state.group === 'chk' || state.group === 'mulk');
-    // '❤️ 내 서재' 보기에서는 추천 요약·제외 메모 박스를 숨겨 직접 추가 버튼과 내 서재 목록이 바로 보이게 합니다
-    if (recPanel) recPanel.classList.toggle('hidden', state.shelfOnly || state.group === 'mulk');
+    exclPanel.classList.toggle('hidden', state.shelfOnly || state.readOnly || state.group === 'm100' || state.group === 'chk' || state.group === 'mulk');
+    // '❤️ 내 서재'·'✅ 읽음' 보기에서는 추천 요약·제외 메모 박스를 숨겨 목록이 바로 보이게 합니다
+    if (recPanel) recPanel.classList.toggle('hidden', state.shelfOnly || state.readOnly || state.group === 'mulk');
     if (recToggle) recToggle.classList.toggle('hidden', state.group === 'mulk');
+    document.body.classList.toggle('read-view', state.readOnly);
     toolbar.classList.toggle('subject-mode', state.group !== 'all');
 
     var m = META[state.group] || { rec: 0, intro: 0, chall: 0, excl: '' };
@@ -723,6 +740,7 @@
     if (state.rec) suffix += ' · 중학생 추천';
     if (state.season !== 'all') suffix += ' · 2026 ' + (state.season === 'winter' ? '겨울' : '여름') + ' 책따세';
     if (state.shelfOnly) suffix += ' · 내 서재';
+    if (state.readOnly) suffix += ' · 읽음';
     if (state.availOnly) {
       var li = libInfo(state.libKey);
       suffix += ' · ' + esc(li ? li.name : '') + ' 대출가능';
@@ -731,9 +749,15 @@
     resultCount.innerHTML = '<b>' + shown + '</b>권 표시 중' + suffix;
 
     if (shown === 0) {
-      if (state.shelfOnly && shelfTotal() === 0) {
+      if (state.readOnly && readTotal() === 0) {
+        emptyTitle.textContent = '아직 읽음 표시한 책이 없어요';
+        emptyDesc.textContent = '책 카드 아래 ‘✅ 읽음’ 버튼을 누르면 읽은 책으로 표시되고, 여기에 모아 볼 수 있어요.';
+      } else if (state.shelfOnly && shelfTotal() === 0) {
         emptyTitle.textContent = '내 서재가 비어 있어요';
         emptyDesc.textContent = '책 카드 아래 ‘♥ 내 서재 담기’를 누르거나 ‘+ 책 직접 추가’로 보고 싶은 책을 담아 보세요.';
+      } else if (state.readOnly) {
+        emptyTitle.textContent = '조건에 맞는 읽은 책이 없습니다';
+        emptyDesc.textContent = '검색어나 필터를 바꿔 보세요.';
       } else if (state.availOnly && !state.shelfOnly) {
         emptyTitle.textContent = '이 도서관에서 지금 빌릴 수 있는 책이 없어요';
         emptyDesc.textContent = '다른 도서관을 골라 보거나 ‘도서관 대출 가능만 보기’를 꺼 보세요.';
@@ -756,9 +780,10 @@
     recSumSub.textContent = '입문 ' + m.intro + ' · 도전 ' + m.chall + ' · 눌러서 펼치기';
     exclSumSub.textContent = m.excl + ' · 눌러서 펼치기';
 
-    var st = $('shelfToggle'), at = $('libAvailToggle');
+    var st = $('shelfToggle'), at = $('libAvailToggle'), rt = $('readToggle');
     if (st) { st.setAttribute('aria-pressed', state.shelfOnly ? 'true' : 'false'); }
     if (at) { at.setAttribute('aria-pressed', state.availOnly ? 'true' : 'false'); }
+    if (rt) { rt.setAttribute('aria-pressed', state.readOnly ? 'true' : 'false'); }
   }
 
   /* ============================================================
@@ -792,6 +817,55 @@
     paintShelf();
     apply();
     toast(i >= 0 ? '내 서재에서 뺐어요' : '내 서재에 담았어요 (' + shelfTotal() + '권)');
+  }
+
+  /* ============================================================
+     7-A. ✅ 읽음 — mb.v1.read
+       · 카드의 ✅ 읽음 버튼을 누르면 바로 표시, 다시 누르면 바로 해제.
+       · 읽은 카드는 표지·제목이 흐려지고 표지 위에 ✅ 읽음 배지가 선명하게 붙습니다.
+       · '✅ 읽음' 보기에서는 흐림을 풀고 읽은 책만 모아 보여 줍니다.
+     ============================================================ */
+  function readTotal() {
+    var n = 0;
+    for (var i = 0; i < state.read.length; i++) if (BOOKS[state.read[i]]) n++;
+    return n;
+  }
+
+  function paintRead() {
+    var rc = $('readCount');
+    if (rc) rc.textContent = String(readTotal());
+    cardEls.forEach(function (c) {
+      var k = c.dataset.key;
+      var on = state.read.indexOf(k) >= 0;
+      c.classList.toggle('is-read', on);
+      var btn = c.querySelector('.cact.read');
+      if (!btn) return;
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      var title = BOOKS[k] ? BOOKS[k].title : '';
+      btn.setAttribute('aria-label', '『' + title + '』 ' + (on ? '읽음 해제' : '읽음 표시'));
+    });
+    customCardEls.forEach(function (item) {
+      var k = item.book.key;
+      var on = state.read.indexOf(k) >= 0;
+      item.el.classList.toggle('is-read', on);
+      var btn = item.el.querySelector('.cact.read');
+      if (!btn) return;
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.setAttribute('aria-label', '『' + item.book.title + '』 ' + (on ? '읽음 해제' : '읽음 표시'));
+    });
+  }
+
+  function toggleRead(key) {
+    if (!BOOKS[key]) return;
+    var i = state.read.indexOf(key);
+    if (i >= 0) state.read.splice(i, 1);
+    else state.read.push(key);
+    writeRead();
+    paintRead();
+    apply();
+    toast(i >= 0 ? '읽음 표시를 해제했어요' : '✅ 읽음으로 표시했어요 (' + readTotal() + '권)');
   }
 
   /* ============================================================
@@ -1293,7 +1367,7 @@
   }
 
   function customShowable() {
-    return state.shelfOnly && state.group === 'all' && state.part === 'all' && state.season === 'all' && !state.rec;
+    return (state.shelfOnly || state.readOnly) && state.group === 'all' && state.part === 'all' && state.season === 'all' && !state.rec;
   }
   function customBaseOk(b, toks) {
     if (!customShowable()) return false;
@@ -1305,6 +1379,7 @@
   }
   function customPasses(b, toks) {
     if (!customBaseOk(b, toks)) return false;
+    if (state.readOnly && state.read.indexOf(b.key) < 0) return false;
     if (state.availOnly) {
       var e = getAvail(b.key);
       if (e && !e.err && !(e.a > 0)) return false;
@@ -1317,6 +1392,9 @@
     art.setAttribute('data-key', b.key);
     art.setAttribute('data-group', 'custom');
     art.setAttribute('data-custom', '1');
+    var rb = el('span', 'read-badge', '✅ 읽음');
+    rb.setAttribute('aria-hidden', 'true');
+    art.appendChild(rb);
 
     var cw = el('div', 'cover-wrap');
     var cov = el('div', 'custom-cover');
@@ -1360,6 +1438,15 @@
     acts.appendChild(loan);
 
     var row = el('div', 'custom-acts-row');
+    var rd = document.createElement('button');
+    rd.type = 'button';
+    rd.className = 'cact read';
+    rd.setAttribute('data-act', 'read');
+    rd.setAttribute('aria-pressed', 'false');
+    rd.setAttribute('aria-label', '『' + b.title + '』 읽음 표시');
+    rd.appendChild(el('span', 'cact-ico', '✅'));
+    rd.appendChild(el('span', 'cact-txt', '읽음'));
+    row.appendChild(rd);
     var edit = document.createElement('button');
     edit.type = 'button';
     edit.className = 'cact edit';
@@ -1482,6 +1569,7 @@
       closeSheet('book');
       renderCustomCards();
       paintShelf();
+      paintRead();
       paintCustomAvail();
       apply();
       toast('책 정보를 수정했어요');
@@ -1506,6 +1594,7 @@
     }
     renderCustomCards();
     paintShelf();
+    paintRead();
     paintCustomAvail();
     apply();
     toast('내 서재에 책을 추가했어요 (' + shelfTotal() + '권)');
@@ -1519,6 +1608,8 @@
     var b = state.customBooks[i];
     state.customBooks.splice(i, 1);
     unregisterCustomBook(b);
+    var ri = state.read.indexOf(b.key);
+    if (ri >= 0) { state.read.splice(ri, 1); writeRead(); }
     Object.keys(state.avail).forEach(function (lk) { if (state.avail[lk]) delete state.avail[lk][b.key]; });
     if (state.libKey) saveAvail();
     if (state.lib && state.lib.itemKey === b.key) closeSheet('lib');
@@ -1526,6 +1617,7 @@
     writeCustomBooks();
     renderCustomCards();
     paintShelf();
+    paintRead();
     paintCustomAvail();
     apply();
     toast('내 서재에서 책을 삭제했어요');
@@ -2564,6 +2656,7 @@
       var act = btn.getAttribute('data-act');
       if (act === 'loan') startLibraryLookup(key);
       else if (act === 'shelf') toggleShelf(key);
+      else if (act === 'read') toggleRead(key);
       else if (act === 'edit') { var cbEdit = findCustomByKey(key); if (cbEdit) openBookSheet(cbEdit.id); }
       else if (act === 'del') { var cbDel = findCustomByKey(key); if (cbDel) deleteCustomBook(cbDel.id); }
     });
@@ -2596,6 +2689,11 @@
       apply();
       if (state.shelfOnly) backfillCustomCovers();   // 예전에 저장된 표지 없는 책 한 번만 채우기
       if (state.shelfOnly && shelfTotal() === 0) toast('아직 내 서재가 비어 있어요. 책 카드의 ♥ 내 서재 담기나 + 책 직접 추가로 담아 보세요.');
+    });
+    $('readToggle').addEventListener('click', function () {
+      state.readOnly = !state.readOnly;
+      apply();
+      if (state.readOnly && readTotal() === 0) toast('아직 읽음 표시한 책이 없어요. 책 카드의 ✅ 읽음 버튼을 눌러 표시해 보세요.');
     });
     $('libAvailToggle').addEventListener('click', function () {
       if (!state.availOnly) {
@@ -2650,6 +2748,7 @@
     bind();
     updateLibBar();
     paintShelf();
+    paintRead();
     paintCardAvail();
     apply();
     window.__mbReady = true;
