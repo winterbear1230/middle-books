@@ -518,6 +518,7 @@
         author: cleanField(raw.author, 80),
         publisher: cleanField(raw.publisher, 80),
         isbn: cleanIsbn(raw.isbn),
+        year: cleanYear(raw.year),
         memo: cleanField(raw.memo, 140),
         cover: cleanCoverUrl(raw.cover),
         coverCheckedAt: Number(raw.coverCheckedAt) || 0,
@@ -881,6 +882,263 @@
     });
   }
 
+  /* ============================================================
+     7-C. '+ 책 직접 추가' — 알라딘 검색으로 여러 판본 고르기
+        · 제목 옆 '🔍 검색' 또는 제목 입력창 Enter → 알라딘 공개 검색 결과(최대 12권)를
+          시트 안 후보 목록으로 보여 주고, 고른 판본의 표지·제목·저자·ISBN을 채웁니다.
+        · 알라딘 공개 함수(nw_search_books_*)는 제목·저자·출간연도·표지만 돌려주고
+          출판사·ISBN은 주지 않습니다. 표지 파일 이름이 ISBN인 판본은 ISBN-13을 만들어 씁니다.
+     ============================================================ */
+  var BOOK_SEARCH_LIMIT = 12;
+  var bookSearch = { seq: 0, query: '', items: [] };
+  var bookPick = null;   // 검색 후보에서 고른 책 { title, author, publisher, isbn, year, cover, key }
+
+  function cleanYear(v) {
+    return String(v == null ? '' : v).replace(/[^0-9]/g, '').slice(0, 4);
+  }
+  /* ISBN-10 → ISBN-13 (검증 숫자 포함). ISBN-10이 아니면 빈 문자열. */
+  function isbn13From10(s) {
+    var d = isbnDigits(s);
+    if (d.length !== 10) return '';
+    var sum = 0, i;
+    for (i = 0; i < 9; i++) sum += (10 - i) * Number(d.charAt(i));
+    var last = d.charAt(9) === 'X' ? 10 : Number(d.charAt(9));
+    if ((sum + last) % 11 !== 0) return '';
+    var body = '978' + d.slice(0, 9);
+    var s13 = 0;
+    for (i = 0; i < 12; i++) s13 += Number(body.charAt(i)) * (i % 2 === 0 ? 1 : 3);
+    return body + String((10 - (s13 % 10)) % 10);
+  }
+  /* 알라딘 표지 파일 이름이 ISBN인 경우(예: .../cover200/8954603092_3.jpg) → ISBN-13 */
+  function isbnFromAladinCover(cover) {
+    var s = String(cover || '');
+    var m = /\/cover\d+\/(97[89]\d{10})(?:_\d+)?\.jpg/i.exec(s);
+    if (m) {
+      var d13 = m[1], sum = 0, i;
+      for (i = 0; i < 12; i++) sum += Number(d13.charAt(i)) * (i % 2 === 0 ? 1 : 3);
+      return ((10 - (sum % 10)) % 10) === Number(d13.charAt(12)) ? d13 : '';
+    }
+    m = /\/cover\d+\/(\d{9}[\dXx])(?:_\d+)?\.jpg/.exec(s);
+    return m ? isbn13From10(m[1]) : '';
+  }
+  function makeBookCandidate(it) {
+    var title = cleanField(it && it.title, 120);
+    var author = cleanField(it && it.author, 80);
+    var cover = cleanCoverUrl(it && it.cover);
+    var isbn = cleanIsbn(it && it.isbn) || isbnFromAladinCover(cover);
+    var year = cleanYear(it && it.year);
+    var publisher = cleanField(it && it.publisher, 80);
+    return {
+      title: title, author: author, publisher: publisher, isbn: isbn, year: year, cover: cover,
+      rawTitle: String((it && it.title) || ''),
+      key: cover || ('t:' + normCoverTitle(title) + '|' + year + '|' + isbn)
+    };
+  }
+  /* 검색어와 가까운 제목을 먼저, 달력·필사·세트 같은 비도서는 걸러 냅니다(책이 하나도 없으면 그대로). */
+  function rankBookCandidates(items, query) {
+    var qk = normCoverTitle(query);
+    var out = [], seen = {}, i;
+    for (i = 0; i < (items || []).length; i++) {
+      var c = makeBookCandidate(items[i]);
+      if (!c.title || seen[c.key]) continue;
+      seen[c.key] = 1;
+      var tk = normCoverTitle(c.title);
+      c.score = !qk ? 0 : (tk === qk ? 100 : (tk.indexOf(qk) === 0 ? 60 : (tk.indexOf(qk) > 0 ? 30 : 0)));
+      c.idx = i;
+      c.nonbook = COVER_NONBOOK_RE.test(c.rawTitle) ? 1 : 0;
+      out.push(c);
+    }
+    out.sort(function (a, b) { return (b.score - a.score) || (a.nonbook - b.nonbook) || (a.idx - b.idx); });
+    var books = out.filter(function (x) { return !x.nonbook; });
+    return (books.length ? books : out).slice(0, BOOK_SEARCH_LIMIT);
+  }
+
+  function isCustomDup(c) {
+    var cd = isbnDigits(c.isbn);
+    for (var i = 0; i < state.customBooks.length; i++) {
+      var b = state.customBooks[i];
+      var bd = isbnDigits(b.isbn), bc = cleanCoverUrl(b.cover);
+      if (cd && bd && cd === bd) return true;
+      if (c.cover && bc && c.cover === bc) return true;
+      if (!cd && !bd && normCoverTitle(b.title) === normCoverTitle(c.title)
+          && normCoverAuthor(b.author || '') === normCoverAuthor(c.author || '')) {
+        if (!c.cover || !bc || c.cover === bc) return true;
+      }
+    }
+    return false;
+  }
+
+  function applyBookPickToPreview(c) {
+    var box = $('bfSelected');
+    if (!box) return;
+    if (!c) { box.hidden = true; return; }
+    if ($('bfSelTitle')) $('bfSelTitle').textContent = c.title;
+    if ($('bfSelMeta')) $('bfSelMeta').textContent = [c.author, c.year, c.isbn ? 'ISBN ' + c.isbn : ''].filter(Boolean).join(' · ');
+    var img = $('bfSelCover');
+    if (img) {
+      if (c.cover) {
+        img.onerror = function () { img.hidden = true; };
+        img.src = c.cover;
+        img.hidden = false;
+      } else if (img.parentNode) {
+        img.removeAttribute('src');
+        img.hidden = true;
+      }
+    }
+    box.hidden = false;
+  }
+
+  function paintBookPickState() {
+    var items = document.querySelectorAll('#bfList .bf-item');
+    for (var i = 0; i < items.length; i++) {
+      var on = !!(bookPick && items[i].getAttribute('data-key') === bookPick.key);
+      items[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      var pk = items[i].querySelector('.bf-pick');
+      if (pk) { pk.textContent = on ? '✓ 선택됨' : '선택'; pk.classList.toggle('on', on); }
+    }
+  }
+
+  function renderBookResults(list, msg, kind) {
+    var box = $('bfResults'), ul = $('bfList'), cnt = $('bfResultsCount');
+    if (!box || !ul) return;
+    box.hidden = false;
+    ul.innerHTML = '';
+    if (cnt) cnt.textContent = msg || '';
+    if (kind === 'status' || !list || !list.length) {
+      var st = el('li', 'bf-status' + (kind === 'warn' ? ' warn' : ''), msg || '');
+      ul.appendChild(st);
+      return;
+    }
+    list.forEach(function (c) {
+      var li = el('li', 'bf-li');
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'bf-item';
+      btn.setAttribute('data-key', c.key);
+      btn.setAttribute('data-isbn', c.isbn || '');
+      btn.setAttribute('data-year', c.year || '');
+      btn.setAttribute('data-cover', c.cover || '');
+      btn.setAttribute('aria-pressed', 'false');
+      var th = el('span', 'bf-thumb');
+      if (c.cover) {
+        var img = document.createElement('img');
+        img.alt = '';
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.setAttribute('referrerpolicy', 'no-referrer');
+        img.addEventListener('error', function () { if (img.parentNode) img.parentNode.removeChild(img); });
+        img.src = c.cover;
+        th.appendChild(img);
+      } else {
+        th.appendChild(document.createTextNode('📘'));
+      }
+      btn.appendChild(th);
+      var info = el('span', 'bf-info');
+      var nm = el('span', 'bf-name');
+      nm.appendChild(document.createTextNode(c.title));
+      if (isCustomDup(c)) nm.appendChild(el('span', 'bf-flag', '이미 담김'));
+      info.appendChild(nm);
+      var metaTxt = [c.author, c.year].filter(Boolean).join(' · ');
+      if (metaTxt) info.appendChild(el('span', 'bf-meta', metaTxt));
+      var subTxt = [c.publisher, c.isbn ? 'ISBN ' + c.isbn : ''].filter(Boolean).join(' · ');
+      if (subTxt) info.appendChild(el('span', 'bf-isbn', subTxt));
+      btn.appendChild(info);
+      btn.appendChild(el('span', 'bf-pick', '선택'));
+      btn.addEventListener('click', function () { selectBookCandidate(c); });
+      li.appendChild(btn);
+      ul.appendChild(li);
+    });
+    paintBookPickState();
+  }
+
+  function selectBookCandidate(c) {
+    if (!c) return;
+    bookPick = c;
+    $('bfTitle').value = c.title;
+    $('bfAuthor').value = c.author || '';
+    $('bfPublisher').value = c.publisher || '';
+    $('bfIsbn').value = c.isbn || '';
+    showBookErr('');
+    applyBookPickToPreview(c);
+    paintBookPickState();
+    toast('선택됐어요 · 저장을 눌러 담아주세요');
+    var sheet = $('bookSheet'), body = sheet ? sheet.querySelector('.sheet-body') : null;
+    if (body && body.scrollTop > 0 && body.scrollTo) { try { body.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { body.scrollTop = 0; } }
+  }
+
+  function clearBookPick() {
+    if (!bookPick) return;
+    bookPick = null;
+    applyBookPickToPreview(null);
+    paintBookPickState();
+  }
+
+  /* 고른 책 그대로일 때만 pick을 씁니다. 제목·저자·출판사·ISBN을 손으로 고치면 pick을 풀어요. */
+  function activeBookPick() {
+    if (!bookPick) return null;
+    if (cleanField($('bfTitle').value, 120) !== bookPick.title) return null;
+    if (cleanField($('bfAuthor').value, 80) !== (bookPick.author || '')) return null;
+    if (cleanField($('bfPublisher').value, 80) !== (bookPick.publisher || '')) return null;
+    if (cleanIsbn($('bfIsbn').value) !== (bookPick.isbn || '')) return null;
+    return bookPick;
+  }
+  function onBookFieldEdit() {
+    if (bookPick && !activeBookPick()) clearBookPick();
+    if ($('bfErr') && !$('bfErr').hidden && $('bfTitle') && cleanField($('bfTitle').value, 120)) showBookErr('');
+  }
+
+  function resetBookSearch() {
+    bookSearch.seq += 1;
+    bookSearch.query = '';
+    bookSearch.items = [];
+    bookPick = null;
+    if ($('bfResults')) $('bfResults').hidden = true;
+    if ($('bfList')) $('bfList').innerHTML = '';
+    if ($('bfResultsCount')) $('bfResultsCount').textContent = '';
+    applyBookPickToPreview(null);
+    setBookSearchBusy(false);
+  }
+
+  function setBookSearchBusy(on) {
+    var btn = $('bfSearchBtn');
+    if (!btn) return;
+    btn.disabled = !!on;
+    btn.classList.toggle('loading', !!on);
+    btn.textContent = on ? '검색 중…' : '🔍 검색';
+  }
+
+  function runBookSearch() {
+    var q = cleanField($('bfTitle').value, 120);
+    if (!q) {
+      showBookErr('검색할 책 제목을 입력해 주세요.');
+      try { $('bfTitle').focus(); } catch (e) {}
+      return;
+    }
+    showBookErr('');
+    clearBookPick();
+    var seq = ++bookSearch.seq;
+    bookSearch.query = q;
+    bookSearch.items = [];
+    setBookSearchBusy(true);
+    renderBookResults([], '알라딘에서 책을 찾고 있어요…', 'status');
+    if (!isRemote()) {
+      setBookSearchBusy(false);
+      renderBookResults([], '검색 서버를 사용할 수 없어요. 제목만 쓰고 저장해 주세요.', 'warn');
+      return;
+    }
+    aladinSearch(q).then(function (items) {
+      if (seq !== bookSearch.seq) return;
+      setBookSearchBusy(false);
+      var list = rankBookCandidates(items || [], q);
+      bookSearch.items = list;
+      if (!list.length) {
+        renderBookResults([], '검색 결과가 없거나 서버 응답이 늦었어요. 제목만 쓰고 저장하거나 다른 제목으로 다시 검색해 보세요.', 'warn');
+        return;
+      }
+      renderBookResults(list, list.length + '권 찾았어요 · 담을 판본을 골라 주세요', 'list');
+    });
+  }
+
   /* ISBN → 제목+저자 → 제목 순서로 물어보고, 처음으로 잘 맞는 책의 표지 URL을 돌려줍니다. */
   function findCustomCover(b) {
     return new Promise(function (resolve) {
@@ -995,7 +1253,7 @@
   function registerCustomBook(b) {
     BOOKS[b.key] = {
       key: b.key, title: b.title, author: b.author, cover: cleanCoverUrl(b.cover),
-      text: [b.title, b.author, b.publisher, b.memo, b.isbn].join(' '), custom: true
+      text: [b.title, b.author, b.publisher, b.year, b.memo, b.isbn].join(' '), custom: true
     };
   }
   function unregisterCustomBook(b) {
@@ -1008,7 +1266,7 @@
       return;
     }
     writeJSON(KEYS.customBooks, state.customBooks.map(function (b) {
-      return { id: b.id, title: b.title, author: b.author, publisher: b.publisher, isbn: b.isbn, memo: b.memo, cover: cleanCoverUrl(b.cover), coverCheckedAt: Number(b.coverCheckedAt) || 0, addedAt: b.addedAt, updatedAt: b.updatedAt };
+      return { id: b.id, title: b.title, author: b.author, publisher: b.publisher, isbn: b.isbn, year: b.year || '', memo: b.memo, cover: cleanCoverUrl(b.cover), coverCheckedAt: Number(b.coverCheckedAt) || 0, addedAt: b.addedAt, updatedAt: b.updatedAt };
     }));
   }
   function newCustomId() {
@@ -1060,7 +1318,7 @@
     body.appendChild(badges);
     body.appendChild(el('h3', 'title', b.title));
 
-    var pubLine = [b.publisher, b.isbn ? 'ISBN ' + b.isbn : ''].filter(function (x) { return !!x; }).join(' · ');
+    var pubLine = [b.publisher, b.year, b.isbn ? 'ISBN ' + b.isbn : ''].filter(function (x) { return !!x; }).join(' · ');
     if (b.author || pubLine) {
       var meta = el('p', 'meta');
       if (b.author) meta.appendChild(el('span', 'author', b.author));
@@ -1150,6 +1408,7 @@
   function openBookSheet(id) {
     var b = id ? findCustom(id) : null;
     state.editingId = b ? b.id : null;
+    resetBookSearch();
     if ($('bookSheetTitle')) $('bookSheetTitle').textContent = b ? '책 수정' : '책 직접 추가';
     if ($('bfSave')) $('bfSave').textContent = b ? '수정 저장' : '내 서재에 저장';
     $('bfTitle').value = b ? b.title : '';
@@ -1179,6 +1438,7 @@
       memo: cleanField($('bfMemo').value, 140)
     };
     var editing = state.editingId ? findCustom(state.editingId) : null;
+    var picked = activeBookPick();   // 알라딘 검색 후보에서 고른 책(입력칸이 그 책 그대로일 때만)
     if (editing) {
       var prevTitle = editing.title, prevAuthor = editing.author, prevIsbn = editing.isbn;
       var queryChanged = (prevTitle !== fields.title || prevAuthor !== fields.author || prevIsbn !== fields.isbn);
@@ -1188,7 +1448,14 @@
       editing.isbn = fields.isbn;
       editing.memo = fields.memo;
       editing.updatedAt = now;
-      if (queryChanged) { editing.cover = ''; editing.coverCheckedAt = 0; }   // 제목·저자·ISBN이 바뀌면 표지를 다시 찾습니다
+      if (picked && picked.cover) {
+        editing.cover = picked.cover;          // 고른 판본의 표지를 그대로 저장하고 다시 찾지 않습니다
+        editing.coverCheckedAt = now;
+        editing.year = picked.year || '';
+      } else {
+        if (queryChanged) { editing.cover = ''; editing.coverCheckedAt = 0; editing.year = ''; }   // 제목·저자·ISBN이 바뀌면 표지를 다시 찾습니다
+        editing.year = editing.year || '';
+      }
       if (!editing.addedAt) editing.addedAt = now;
       registerCustomBook(editing);
       delete resolvedIsbnTitles[editing.key];
@@ -1202,10 +1469,11 @@
       paintCustomAvail();
       apply();
       toast('책 정보를 수정했어요');
-      if (queryChanged || (!editing.cover && !editing.coverCheckedAt)) fetchCustomCover(editing);
+      if (!(picked && picked.cover) && (queryChanged || (!editing.cover && !editing.coverCheckedAt))) fetchCustomCover(editing);
       return;
     }
-    var cb = { id: newCustomId(), key: '', title: fields.title, author: fields.author, publisher: fields.publisher, isbn: fields.isbn, memo: fields.memo, addedAt: now, updatedAt: now };
+    var cb = { id: newCustomId(), key: '', title: fields.title, author: fields.author, publisher: fields.publisher, isbn: fields.isbn, year: picked ? (picked.year || '') : '', memo: fields.memo, addedAt: now, updatedAt: now };
+    if (picked && picked.cover) { cb.cover = picked.cover; cb.coverCheckedAt = now; }
     cb.key = 'custom:' + cb.id;
     state.customBooks.push(cb);
     registerCustomBook(cb);
@@ -1225,7 +1493,7 @@
     paintCustomAvail();
     apply();
     toast('내 서재에 책을 추가했어요 (' + shelfTotal() + '권)');
-    fetchCustomCover(cb);   // 저장하자마자 실제 책 표지를 찾아 카드에 끼웁니다
+    if (!(picked && picked.cover)) fetchCustomCover(cb);   // 저장하자마자 실제 책 표지를 찾아 카드에 끼웁니다
   }
 
   function deleteCustomBook(id) {
@@ -1428,6 +1696,7 @@
     if (name === 'book') {
       state.editingId = null;
       showBookErr('');
+      resetBookSearch();
     }
   }
 
@@ -2289,6 +2558,15 @@
     if (bookForm) bookForm.addEventListener('submit', saveBookForm);
     var bfCancel = $('bfCancel');
     if (bfCancel) bfCancel.addEventListener('click', function () { closeSheet('book'); });
+    if ($('bfSearchBtn')) $('bfSearchBtn').addEventListener('click', function () { runBookSearch(); });
+    if ($('bfTitle')) $('bfTitle').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); runBookSearch(); }
+    });
+    if ($('bfResultsClose')) $('bfResultsClose').addEventListener('click', function () { if ($('bfResults')) $('bfResults').hidden = true; });
+    ['bfTitle', 'bfAuthor', 'bfPublisher', 'bfIsbn'].forEach(function (id) {
+      var f = $(id);
+      if (f) f.addEventListener('input', onBookFieldEdit);
+    });
 
     /* 도서관 바 */
     $('libPickBtn').addEventListener('click', openPicker);
