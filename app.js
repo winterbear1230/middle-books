@@ -1,0 +1,1664 @@
+(function () {
+  'use strict';
+
+  /* ============================================================
+     0. 설정 — 서버(Supabase)는 '전국 도서관 실시간 대출 조회'만 대신 해 줍니다.
+        (우리동네 책찾기 winterbear1230/books 의 공개 조회 함수 nw_lib_* 를 그대로 씁니다)
+     ============================================================ */
+  var CONFIG = {
+    SUPABASE_URL: 'https://tuejokazctxejnpjmwwt.supabase.co',
+    SUPABASE_ANON_KEY: 'sb_publishable_bjAGvM3zPJvP1xX1dU2QnA_k5HhXIVy'
+  };
+
+  /* 이 기기에만 저장하는 열쇠 — 같은 도메인(winterbear1230.github.io)의 다른 앱과
+     절대 겹치지 않도록 이 앱 전용 접두어 mb.v1.* 를 씁니다. */
+  var PREFIX = 'mb.v1.';
+  var KEYS = {
+    shelf: PREFIX + 'shelf',        // 내 서재에 담은 책 key 목록
+    libFavs: PREFIX + 'libFavs',    // 즐겨찾기 도서관 key 목록
+    lib: PREFIX + 'lib',            // 내 동네 도서관 key
+    avail: PREFIX + 'avail'         // 도서관 대출 가능 캐시 { libKey: { bookKey: {a,n,t} } }
+  };
+  var AVAIL_TTL = 6 * 60 * 60 * 1000;  // 6시간
+  var LIB_CHUNK = 8;                   // check_start 한 묶음 최대 권수
+  var LIB_CHUNK_PAUSE = 400;           // 묶음 사이 숨 고르기(ms)
+  var LIB_POLL_BATCH = 15;             // check_result 한 번에 물어볼 요청 수
+  var PICK_LIMIT = 80;
+
+    /* 지원 도서관 — built:true 인 곳만 실시간 조회가 됩니다. */
+  var LIBS = [
+    { key: 'seoul',    region: '서울', name: '서울도서관', built: true,
+      note: '책마다 소장 상세를 한 번 더 받아 와서 조금 느릴 수 있어요.',
+      site: 'https://lib.seoul.go.kr/main/searchBrief?st=KWRD&si=TOTAL&sts=Y&searchType=&q=' },
+    { key: 'sen',      region: '서울', name: '서울특별시교육청 통합도서관 · 23곳', built: true,
+      note: '정독·남산·종로·송파·양천 등 서울교육청 도서관 23곳을 함께 찾아요.',
+      site: 'https://lib.sen.go.kr/lib/intro/search/index.do?menu_idx=40&editMode=normal&search_type=titlecollquery&officeNm=%EC%A0%84%EC%B2%B4&mainSearchType=on&search_text=' },
+    { key: 'busan',  region: '부산', name: '부산도서관 · 시립 통합', built: true,
+      site: 'https://library.busan.go.kr/busanlibrary/intro/search/index.do?menu_idx=9&booktype=BOOK&search_text=' },
+    { key: 'incheon',  region: '인천', name: '인천광역시 통합도서관 · 8곳', built: true,
+      engine: 'incheon',
+      note: '인천·청라국제·청라호수·영종하늘·마전·송도국제기구 등 8곳을 함께 찾아요.',
+      site: 'https://www.incheonlib.go.kr/itg/sch/ssch/list.do?mnidx=664&searchKeyword=' },
+    { key: 'daegu-beomeo',  region: '대구',   name: '범어도서관', built: true,
+      note: '도서관 서버가 느릴 때는 조회가 시간 초과될 수 있어요.',
+      site: 'https://library.daegu.go.kr/beomeo/intro/search/index.do?menu_idx=9&booktype=BOOK&title=' },
+    { key: 'daegu-suseong', region: '대구',   name: '수성도서관', built: true,
+      site: 'https://library.daegu.go.kr/suseong/intro/search/index.do?menu_idx=9&booktype=BOOK&title=' },
+    { key: 'daejeon', region: '대전', name: '대전공공도서관 · 시 전체', built: false,
+      note: '사이트가 봇 확인용 리디렉션을 걸어 서버 자동 조회가 막혀 있어요. 사이트에서 직접 확인해 주세요.',
+      site: 'https://www.u-library.kr/search/tot/result?st=KWRD&si=TOTAL&lmt0=TOTAL&searchType=tot&q=' },
+    { key: 'gwangju',  region: '광주·전남', name: '광주통합도서관(교육청)', built: false,
+      site: 'https://lib.jge.go.kr/main/site/search/bookSearch.do?search_txt=' },
+    { key: 'ulsan',  region: '울산', name: '울산도서관 포털 · 시 전체', built: true,
+      note: '청구기호·소장처는 나오고, 대출가능 여부는 도서관에 문의로 표시될 수 있어요.',
+      site: 'https://library.ulsan.go.kr/lib/lib/unit/search/localList.do?searchword=' },
+    { key: 'sejong',   region: '세종', name: '세종시립도서관', built: false,
+      site: 'https://lib.sejong.go.kr/' },
+    { key: 'gyeonggi', region: '경기', name: '경기도교육청 통합도서관 · 11곳', built: true,
+      engine: 'goe',
+      site: 'https://lib.goe.go.kr/lib/intro/search/index.do?menu_idx=10&search_text=' },
+    { key: 'gyeongnam', region: '경남', name: '경남교육청 통합도서관', built: false,
+      site: 'https://lib.gne.go.kr/' },
+    { key: 'gyeongbuk', region: '경북', name: '경북도서관', built: false,
+      site: 'https://www.gb.go.kr/lib/main.tc' },
+    { key: 'cne',    region: '충남', name: '충청남도교육청 통합도서관', built: true,
+      site: 'https://lib.cne.go.kr/api/srch/bookSearch.do?menuId=MNU_0000000000000031&searchTxt=' },
+    { key: 'jge',    region: '광주', name: '전남광주통합특별시교육청 통합도서관 · 6곳', built: true,
+      engine: 'jge',
+      note: '중앙·금호·학생교육문화회관·송정다가치·최상준 등 6곳을 함께 찾아요.',
+      site: 'https://lib.jge.go.kr/main/site/search/bookSearch.do?search_txt=' },
+    { key: 'gn',     region: '서울', name: '강남구립도서관 · 14곳', built: true,
+      engine: 'gn',
+      note: '대치·역삼·논현·못골·청담 등 강남구립 도서관을 함께 찾아요.',
+      site: 'https://library.gangnam.go.kr/intro/index.do' },
+    { key: 'jungnang', region: '서울', name: '중랑구립도서관 · 6곳', built: true,
+      engine: 'jungnang',
+      note: '동네 작은도서관 소장본까지 함께 나와요.',
+      site: 'https://jungnanglib.seoul.kr/intro/index.do' },
+    { key: 'junggu', region: '서울', name: '중구립도서관 · 7곳', built: false,
+      note: '누리집 인증서 문제로 서버가 대신 읽지 못해요. 아래 사이트에서 직접 확인해 주세요.',
+      site: 'https://www.junggulib.or.kr/index.do' },
+    { key: 'paju',   region: '경기', name: '파주시립도서관 · 18곳', built: true,
+      engine: 'paju',
+      note: '중앙·가람·교하·한울 등 파주시립 도서관을 함께 찾아요.',
+      site: 'https://lib.paju.go.kr/jalib/index.do' },
+    { key: 'gbelib', region: '경북', name: '경상북도교육청 통합도서관 · 25곳', built: true,
+      engine: 'gbelib',
+      note: '책마다 소장 상세를 한 번 더 받아 와서 조금 느릴 수 있어요. 고른 도서관에 없으면 다른 경북교육청 도서관 소장본이 나올 수 있어요.',
+      site: 'https://www.gbelib.kr/gbelib/intro/totalSearch/index.do?menu_idx=150&search_text=' },
+    { key: 'snlib', region: '경기', name: '성남시립도서관 · 18곳', built: true,
+      engine: 'snlib', site: 'https://www.snlib.go.kr/intro/index.do' },
+    { key: 'yongin', region: '경기', name: '용인시립도서관 · 19곳', built: true,
+      engine: 'yongin', site: 'https://lib.yongin.go.kr/intro/index.do' },
+    { key: 'goyang', region: '경기', name: '고양시립도서관 · 18곳', built: true,
+      engine: 'goyang', site: 'https://www.goyanglib.or.kr/center/index.do' },
+    { key: 'osan', region: '경기', name: '오산시립도서관 · 7곳', built: true,
+      engine: 'osan', site: 'https://osanlibrary.go.kr/intro/index.do' },
+    { key: 'pocheon', region: '경기', name: '포천시립도서관 · 7곳', built: true,
+      engine: 'pocheon', site: 'https://lib.pocheon.go.kr/intro/index.do' },
+    { key: 'gunpo', region: '경기', name: '군포시립도서관 · 시 전체', built: true,
+      engine: 'gunpo',
+      note: '중앙·산본·당동·대야·부곡·어린이도서관과 동네 작은도서관 소장본을 함께 찾아요.',
+      site: 'https://www.gunpolib.go.kr/#/search/si?all=1%7Ck%7Ca%7C' },
+    { key: 'yeoncheon', region: '경기', name: '연천군립도서관 · 2곳', built: false,
+      note: '누리집이 서버 자동 조회를 막아 두어 앱에서 바로 찾지 못해요.',
+      site: 'https://library.yeoncheon.go.kr/menu/10039/program/30005/searchResultList.do?searchType=SIMPLE&searchKey=TITLE&searchCategory=BOOK&viewType=LIST&searchPubFormCode=MO&currentPageNo=1&searchDisplay=20&searchManageCode=ALL&searchKeyword=' },
+    { key: 'mapo', region: '서울', name: '마포구립도서관 · 6곳', built: true,
+      engine: 'mapo', site: 'https://mplib.mapo.go.kr/mcl/index.do' },
+    { key: 'yslib', region: '서울', name: '용산구립도서관 · 2곳', built: true,
+      engine: 'yslib', site: 'https://www.yslibrary.or.kr/dream/index.do' },
+    { key: 'sdm', region: '서울', name: '서대문구립도서관 · 3곳', built: false,
+      note: '누리집이 서버 자동 조회를 막아 두어 앱에서 바로 찾지 못해요.',
+      site: 'https://lib.sdm.or.kr/sdmlib/program/searchResultList.do?searchType=SIMPLE&searchCategory=BOOK&searchKey=TITLE&searchSort=KEY&searchOrder=DESC&searchRecordCount=20&searchBookClass=ALL&currentPageNo=1&viewStatus=TEXT&preSearchKey=TITLE&reSearchYn=N&searchLibraryArr=&searchRoom=&searchKeyword=' },
+    { key: 'jeonbuk',  region: '전북', name: '전북특별자치도교육청 통합도서관', built: false,
+      site: 'https://lib.jbe.go.kr/' },
+    { key: 'chungbuk', region: '충북', name: '충청북도교육청도서관', built: false,
+      site: 'https://lib.cbe.go.kr/srch/smart2.do?cmd=SEARCH&searchWrd=' },
+    { key: 'gangwon',  region: '강원', name: '강원특별자치도교육청 통합도서관', built: false,
+      site: 'https://lib.gwe.go.kr/' },
+    { key: 'jeju',   region: '제주', name: '제주 공공도서관 · 도 전체', built: true,
+      site: 'https://www.jeju.go.kr/lib/service/search/simple.htm?q=' }
+  ];
+
+  /* 전국 공공도서관 목록 (libraries-kr.js) ------------------------------------
+     '도서관 찾기'는 이 목록을 검색해 보여 주고, ★로 즐겨찾기에 담습니다.
+     배열 한 줄: [도서관명, 시도, 시군구, 홈페이지, 실시간엔진, 휴관일] */
+  var KR_ROWS = (window.KR_LIBS && window.KR_LIBS.length) ? window.KR_LIBS : [];
+  var KR_LIBS = [];
+  var LIB_BY_KEY = {};
+
+  (function indexLibraries() {
+    var i;
+    for (i = 0; i < LIBS.length; i++) LIB_BY_KEY[LIBS[i].key] = LIBS[i];
+    for (i = 0; i < KR_ROWS.length; i++) {
+      var row = KR_ROWS[i] || [];
+      var nm = String(row[0] == null ? '' : row[0]).trim();
+      if (!nm) continue;
+      var engine = String(row[4] == null ? '' : row[4]).trim();
+      var it = {
+        key: 'k' + i,
+        name: nm,
+        region: String(row[1] == null ? '' : row[1]).trim(),
+        sigungu: String(row[2] == null ? '' : row[2]).trim(),
+        site: String(row[3] == null ? '' : row[3]).trim(),
+        engine: engine,
+        closed: String(row[5] == null ? '' : row[5]).trim(),
+        built: !!engine,
+        nw: true
+      };
+      KR_LIBS.push(it);
+      LIB_BY_KEY[it.key] = it;
+    }
+  })();
+
+  /* 서버(nw_library_list)가 알려 주는 실시간 조회 가능 목록.
+     함수가 없으면 기본 목록만 씁니다. */
+  var LIVE_FALLBACK = { seoul: 1, sen: 1, incheon: 1, goe: 1,
+                        busan: 1, 'daegu-beomeo': 1, 'daegu-suseong': 1, jeju: 1, cne: 1, ulsan: 1,
+                        jge: 1, gn: 1, jungnang: 1, paju: 1, gbelib: 1,
+                        snlib: 1, yongin: 1, goyang: 1, osan: 1, pocheon: 1,
+                        mapo: 1, yslib: 1,
+                        gunpo: 1, pyxis: 1, yangju: 1, namyangju: 1, wonju: 1 };
+  var serverLive = null;
+  var serverLiveAsked = false;
+  var liveDenied = {};
+
+  function liveOk(engine) {
+    if (!engine) return false;
+    if (liveDenied[engine]) return false;
+    if (serverLive) return !!serverLive[engine];
+    if (LIVE_FALLBACK[engine]) return true;
+    var head = String(engine).split(':')[0];
+    return !!LIVE_FALLBACK[head];
+  }
+
+  function askServerLibraries() {
+    if (serverLiveAsked || !isRemote()) return;
+    serverLiveAsked = true;
+    Promise.resolve()
+      .then(function () { return rpc('nw_library_list', {}); })
+      .then(function (res) {
+        var map = {}, n = 0;
+        if (Array.isArray(res)) {
+          res.forEach(function (l) {
+            if (l && l.key && l.built) { map[l.key] = 1; n += 1; }
+          });
+        }
+        if (n) serverLive = map;
+        if ($('libPicker') && !$('libPicker').hidden) renderLibPicker();
+      })
+      .catch(function () { serverLive = null; });
+  }
+
+  /* ============================================================
+     1. 작은 도구들
+     ============================================================ */
+  function $(id) { return document.getElementById(id); }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = String(text);
+    return e;
+  }
+
+  function readJSON(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      var v = JSON.parse(raw);
+      return v == null ? fallback : v;
+    } catch (e) { return fallback; }
+  }
+
+  function writeJSON(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+    catch (e) { return false; }
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>\"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+
+  function normKey(s) {
+    return String(s || '').toLowerCase().replace(/[\s:·,.\-()\[\]]/g, '');
+  }
+
+  function isRemote() { return !!(CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY); }
+  function apiBase() { return String(CONFIG.SUPABASE_URL).replace(/\/+$/, ''); }
+
+  function ApiError(status, body) {
+    this.name = 'ApiError';
+    this.status = status;
+    this.body = body || '';
+    this.message = 'HTTP ' + status + ' ' + this.body;
+  }
+  ApiError.prototype = Object.create(Error.prototype);
+
+  function rpc(fn, body) {
+    if (!isRemote()) return Promise.reject(new Error('no-server'));
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 15000) : null;
+    return fetch(apiBase() + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: {
+        'apikey': CONFIG.SUPABASE_ANON_KEY,
+        'Authorization': 'Bearer ' + CONFIG.SUPABASE_ANON_KEY,
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify(body || {}),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (res) {
+      return res.text().then(function (text) {
+        if (timer) clearTimeout(timer);
+        if (!res.ok) throw new ApiError(res.status, text);
+        if (!text) return null;
+        try { return JSON.parse(text); } catch (e) { return text; }
+      });
+    });
+  }
+
+  function isMissingFunction(err) {
+    if (!err || err.name !== 'ApiError') return false;
+    if (err.status === 404) return true;
+    var b = String(err.body || '');
+    return b.indexOf('PGRST202') >= 0 || b.indexOf('Could not find the function') >= 0;
+  }
+
+  function isUnknownLib(err) {
+    if (!err || err.name !== 'ApiError') return false;
+    return String(err.body || '').indexOf('아직 실시간 조회를 지원하지 않는 도서관') >= 0;
+  }
+
+  /* ============================================================
+     2. 도서관 목록 도우미
+     ============================================================ */
+  function libInfo(key) { return LIB_BY_KEY[key] || null; }
+
+  var AGG_HIDDEN = { 'daegu-beomeo': 1, 'daegu-suseong': 1 };
+
+  function engineOf(info) {
+    if (!info) return '';
+    return String(info.engine || (info.nw ? '' : (info.built ? info.key : '')));
+  }
+
+  function libLive(info) { return liveOk(engineOf(info)); }
+
+  function libRegions() {
+    var order = ['서울', '부산', '인천', '대구', '대전', '광주', '울산', '세종',
+      '경기', '경남', '경북', '충남', '전남', '전북', '충북', '강원', '제주'];
+    var has = {};
+    var i;
+    for (i = 0; i < LIBS.length; i++) if (!AGG_HIDDEN[LIBS[i].key]) has[LIBS[i].region] = 1;
+    for (i = 0; i < KR_LIBS.length; i++) has[KR_LIBS[i].region] = 1;
+    var out = ['전체'];
+    for (i = 0; i < order.length; i++) if (has[order[i]]) out.push(order[i]);
+    return out;
+  }
+
+  function libRegionLabel(info) {
+    if (!info) return '';
+    if (info.nw) return info.region + (info.sigungu ? ' · ' + info.sigungu : '');
+    return info.region;
+  }
+
+  /* 고른 도서관 이름을 정렬 기준으로 쓸지 — 통합 항목('… · 18곳')은 쓰지 않습니다 */
+  function pickFilterName(info) {
+    if (!info) return '';
+    var nm = String(info.name || '').trim();
+    if (!nm) return '';
+    if (info.nw) return nm;
+    if (info.key === 'daegu-beomeo' || info.key === 'daegu-suseong') return nm;
+    return '';
+  }
+
+  /* ============================================================
+     3. 휴관일 — 오늘(KST) 문을 닫는지 판단 + 배지
+     ============================================================ */
+  var WEEK_IX = { '일': 0, '월': 1, '화': 2, '수': 3, '목': 4, '금': 5, '토': 6 };
+  var FIXED_HOLIDAYS = { '1-1': 1, '3-1': 1, '5-5': 1, '6-6': 1, '8-15': 1, '10-3': 1, '10-9': 1, '12-25': 1 };
+  var LUNAR_HOLIDAYS = {
+    2025: { seol: ['1-28', '1-29', '1-30'], chuseok: ['10-5', '10-6', '10-7'], buddha: ['5-5'] },
+    2026: { seol: ['2-16', '2-17', '2-18'], chuseok: ['9-24', '9-25', '9-26'], buddha: ['5-24'] },
+    2027: { seol: ['2-6', '2-7', '2-8'], chuseok: ['9-14', '9-15', '9-16'], buddha: ['5-13'] },
+    2028: { seol: ['1-26', '1-27', '1-28'], chuseok: ['10-2', '10-3', '10-4'], buddha: ['5-2'] },
+    2029: { seol: ['2-12', '2-13', '2-14'], chuseok: ['9-21', '9-22', '9-23'], buddha: ['5-20'] }
+  };
+
+  function kstToday() {
+    var now = new Date();
+    var t = new Date(now.getTime() + (now.getTimezoneOffset() * 60000) + 9 * 3600000);
+    return { y: t.getFullYear(), m: t.getMonth() + 1, d: t.getDate(), w: t.getDay() };
+  }
+
+  function koreanHoliday(t) {
+    var key = t.m + '-' + t.d;
+    var y = LUNAR_HOLIDAYS[t.y];
+    if (y) {
+      if (y.seol.indexOf(key) >= 0) return 'seol';
+      if (y.chuseok.indexOf(key) >= 0) return 'chuseok';
+      if (y.buddha.indexOf(key) >= 0) return 'buddha';
+    }
+    if (FIXED_HOLIDAYS[key]) return 'fixed';
+    return '';
+  }
+
+  function parseClosed(text) {
+    var s = String(text || '').replace(/\s*·\s*/g, '·');
+    var out = { weekly: [], nth: {}, holiday: false, holidaySun: false, seolChuseok: false, alwaysOpen: false, raw: s };
+    if (!s) return out;
+    if (s.indexOf('연중무휴') >= 0) { out.alwaysOpen = true; return out; }
+    var m = s.match(/매주\s*([일월화수목금토](?:·[일월화수목금토])*)\s*요일/);
+    if (m) {
+      var ds = m[1].split('·');
+      for (var i = 0; i < ds.length; i++) {
+        if (WEEK_IX[ds[i]] !== undefined && out.weekly.indexOf(WEEK_IX[ds[i]]) < 0) out.weekly.push(WEEK_IX[ds[i]]);
+      }
+    }
+    var re = /매월\s*((?:첫째|둘째|셋째|넷째|다섯째)(?:·(?:첫째|둘째|셋째|넷째|다섯째))*)\s*([일월화수목금토])\s*요일/g;
+    var NUM = { '첫째': 1, '둘째': 2, '셋째': 3, '넷째': 4, '다섯째': 5 };
+    var mm;
+    while ((mm = re.exec(s)) !== null) {
+      var w = WEEK_IX[mm[2]];
+      if (w === undefined) continue;
+      var arr = mm[1].split('·');
+      for (var k = 0; k < arr.length; k++) {
+        var n = NUM[arr[k]];
+        if (!n) continue;
+        if (!out.nth[w]) out.nth[w] = [];
+        if (out.nth[w].indexOf(n) < 0) out.nth[w].push(n);
+      }
+    }
+    if (s.indexOf('공휴일') >= 0) out.holiday = true;
+    if (/공휴일\s*\(?\s*일요일\s*포함/.test(s)) out.holidaySun = true;
+    if (s.indexOf('설·추석') >= 0 || s.indexOf('명절') >= 0) out.seolChuseok = true;
+    return out;
+  }
+
+  function isLibraryClosedToday(closedText) {
+    var p = parseClosed(closedText);
+    if (!p.raw || p.alwaysOpen) return false;
+    if (/임시|폐관/.test(p.raw)) return false;
+    var t = kstToday();
+    if (p.weekly.indexOf(t.w) >= 0) return true;
+    if (p.nth[t.w] && p.nth[t.w].indexOf(Math.ceil(t.d / 7)) >= 0) return true;
+    var h = koreanHoliday(t);
+    if (p.seolChuseok && (h === 'seol' || h === 'chuseok')) return true;
+    if (p.holiday && h) return true;
+    if (p.holidaySun && t.w === 0) return true;
+    return false;
+  }
+
+  function closedNoteText(text) {
+    var s = String(text || '').trim();
+    if (!s) return '';
+    if (/^(임시|폐관)/.test(s)) return s;
+    return '휴관: ' + s;
+  }
+
+  function closedBadgeNode() { return el('span', 'closed-badge', '오늘 휴관'); }
+
+  function closedLineNode(info, cls) {
+    var line = el('div', cls || 'lr-closed');
+    var text = String((info && info.closed) || '').trim();
+    if (!text) {
+      line.className = (cls || 'lr-closed') + ' unknown';
+      line.appendChild(document.createTextNode('휴관일 정보 없음'));
+      return line;
+    }
+    line.appendChild(document.createTextNode(closedNoteText(text)));
+    if (isLibraryClosedToday(text)) line.appendChild(closedBadgeNode());
+    return line;
+  }
+
+  /* ============================================================
+     4. 카드·책 정보
+     ============================================================ */
+  var cardEls = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  var BOOKS = {};
+  cardEls.forEach(function (c) {
+    var key = c.dataset.key;
+    var tEl = c.querySelector('.title');
+    var aEl = c.querySelector('.author');
+    var img = c.querySelector('img.cover');
+    BOOKS[key] = {
+      key: key,
+      title: tEl ? tEl.textContent.trim() : '',
+      author: aEl ? aEl.textContent.trim() : '',
+      cover: img ? img.getAttribute('src') : '',
+      text: (tEl ? tEl.textContent.trim() : '') + ' ' + (aEl ? aEl.textContent.trim() : '')
+    };
+  });
+
+  /* ============================================================
+     5. 상태
+     ============================================================ */
+  var state = {
+    group: 'all', part: 'all', season: 'all', rec: false, q: '',
+    shelfOnly: false, availOnly: false,
+    shelf: readShelf(),
+    favs: readFavs(),
+    libKey: readLibKey(),
+    avail: readAvail(),
+    lib: null, libSeq: 0,
+    pickRegion: '전체', pickQuery: '',
+    pendingLoanKey: null, pendingFilter: false,
+    availRunSeq: 0, availRunning: false
+  };
+
+  function readShelf() {
+    var v = readJSON(KEYS.shelf, []);
+    if (!Array.isArray(v)) return [];
+    return v.filter(function (k) { return typeof k === 'string' && !!BOOKS[k]; });
+  }
+  function writeShelf() { writeJSON(KEYS.shelf, state.shelf.slice(0, 300)); }
+
+  function readFavs() {
+    var v = readJSON(KEYS.libFavs, []);
+    if (!Array.isArray(v)) return [];
+    return v.filter(function (k) { return !!libInfo(k); });
+  }
+  function writeFavs() { writeJSON(KEYS.libFavs, state.favs.slice(0, 8)); }
+
+  function readLibKey() {
+    try {
+      var v = localStorage.getItem(KEYS.lib);
+      if (!v) return null;
+      var k = JSON.parse(v);
+      return (typeof k === 'string' && libInfo(k)) ? k : null;
+    } catch (e) { return null; }
+  }
+
+  function readAvail() {
+    var v = readJSON(KEYS.avail, {});
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
+    var now = Date.now(), out = {};
+    Object.keys(v).forEach(function (lk) {
+      var m = v[lk];
+      if (!m || typeof m !== 'object') return;
+      var o = {};
+      Object.keys(m).forEach(function (bk) {
+        var e = m[bk];
+        if (e && typeof e === 'object' && e.t && now - e.t < AVAIL_TTL) o[bk] = e;
+      });
+      if (Object.keys(o).length) out[lk] = o;
+    });
+    return out;
+  }
+  function saveAvail() {
+    var out = {};
+    if (state.libKey && state.avail[state.libKey]) out[state.libKey] = state.avail[state.libKey];
+    writeJSON(KEYS.avail, out);
+  }
+  function getAvail(bookKey) {
+    var m = state.avail[state.libKey];
+    if (!m) return null;
+    var e = m[bookKey];
+    if (!e) return null;
+    if (e.t && Date.now() - e.t > AVAIL_TTL) { delete m[bookKey]; return null; }
+    return e;
+  }
+  function putAvail(libKey, bookKey, a, n, err) {
+    if (!libKey || !bookKey) return;
+    var m = state.avail[libKey] || (state.avail[libKey] = {});
+    m[bookKey] = err ? { err: 1, t: Date.now() } : { a: a, n: n, t: Date.now() };
+  }
+
+  /* ============================================================
+     6. 원래 UI 필터 (탭·PART·시즌·⭐·검색) + 내 서재·대출가능 필터
+     ============================================================ */
+  var sections = Array.prototype.slice.call(document.querySelectorAll('section.part'));
+  var dividers = Array.prototype.slice.call(document.querySelectorAll('.subject-divider[data-divider]'));
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.subject-tab'));
+  var toolbar = document.querySelector('.toolbar');
+  var chipBtns = Array.prototype.slice.call(document.querySelectorAll('.chip[data-part]'));
+  var chipGroups = Array.prototype.slice.call(document.querySelectorAll('.chip-group[data-group]'));
+  var seasonChips = Array.prototype.slice.call(document.querySelectorAll('.chip[data-season]'));
+  var seasonGroups = Array.prototype.slice.call(document.querySelectorAll('.chip-group[data-season-group]'));
+  var recBlocks = Array.prototype.slice.call(document.querySelectorAll('[data-rec-block]'));
+  var exclBlocks = Array.prototype.slice.call(document.querySelectorAll('[data-excl-block]'));
+  var recToggle = document.getElementById('recToggle');
+  var recToggleN = document.getElementById('recToggleN');
+  var searchInput = document.getElementById('searchInput');
+  var resultCount = document.getElementById('resultCount');
+  var emptyMsg = document.getElementById('emptyMsg');
+  var emptyTitle = document.getElementById('emptyTitle');
+  var emptyDesc = document.getElementById('emptyDesc');
+  var recSumMain = document.getElementById('recSumMain');
+  var recSumSub = document.getElementById('recSumSub');
+  var exclSumSub = document.getElementById('exclSumSub');
+  var exclPanel = document.getElementById('exclPanel');
+  var srcCards = Array.prototype.slice.call(document.querySelectorAll('.src-card[data-goto]'));
+  var mainEl = document.querySelector('main');
+  var META = window.__MB_META || {};
+
+  function tokens(q) { return q.split(/\s+/).filter(function (t) { return t.length > 0; }); }
+
+  function passesBase(c, toks) {
+    var groupOk = state.group === 'all' || c.dataset.group === state.group;
+    var partOk = state.part === 'all' || c.dataset.partKey === state.part;
+    var recOk = !state.rec || c.dataset.rec === '1';
+    var seasonOk = state.season === 'all' || c.dataset.season === state.season;
+    var shelfOk = !state.shelfOnly || state.shelf.indexOf(c.dataset.key) >= 0;
+    var qOk = true;
+    if (toks.length) {
+      var blob = c.dataset.search || '';
+      for (var i = 0; i < toks.length; i++) { if (blob.indexOf(toks[i]) === -1) { qOk = false; break; } }
+    }
+    return groupOk && partOk && seasonOk && recOk && shelfOk && qOk;
+  }
+
+  function passesAvail(c) {
+    if (!state.availOnly) return true;
+    var e = getAvail(c.dataset.key);
+    if (!e || e.err) return true;       // 아직 확인 전인 책은 일단 보여 줍니다
+    return e.a > 0;
+  }
+
+  function selectGroup(g) {
+    tabs.forEach(function (x) {
+      var on = x.dataset.group === g;
+      x.classList.toggle('active', on);
+      x.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    state.group = g;
+    state.part = 'all';
+    state.season = 'all';
+  }
+
+  function apply() {
+    var q = state.q.trim().toLowerCase();
+    var toks = tokens(q);
+    var shown = 0;
+    cardEls.forEach(function (c) {
+      var ok = passesBase(c, toks) && passesAvail(c);
+      c.classList.toggle('hidden', !ok);
+      if (ok) shown++;
+    });
+
+    sections.forEach(function (s) {
+      var any = s.querySelector('.card:not(.hidden)');
+      s.classList.toggle('hidden', !any);
+    });
+
+    dividers.forEach(function (d) {
+      var grp = d.dataset.divider;
+      var any = false;
+      for (var i = 0; i < cardEls.length; i++) {
+        if (!cardEls[i].classList.contains('hidden') && cardEls[i].dataset.group === grp) { any = true; break; }
+      }
+      d.classList.toggle('hidden', !any);
+    });
+
+    chipGroups.forEach(function (g) {
+      if (g.hasAttribute('data-season-group')) return;
+      var show = state.group === 'all' || state.group === g.dataset.group;
+      g.classList.toggle('hidden', !show);
+    });
+    seasonGroups.forEach(function (g) {
+      g.classList.toggle('hidden', state.group !== 'chk');
+    });
+    seasonChips.forEach(function (ch) {
+      var active = ch.dataset.season === state.season;
+      ch.classList.toggle('active', active);
+      ch.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    chipBtns.forEach(function (ch) {
+      var p = ch.dataset.part;
+      var visible = p === 'all' || state.group === 'all' || p.indexOf(state.group + '-') === 0;
+      ch.classList.toggle('hidden', !visible);
+      var active = p === state.part;
+      ch.classList.toggle('active', active);
+      ch.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+
+    recBlocks.forEach(function (b) {
+      b.classList.toggle('hidden', !(state.group === 'all' || state.group === b.dataset.recBlock));
+    });
+    exclBlocks.forEach(function (b) {
+      b.classList.toggle('hidden', !(state.group === 'all' || state.group === b.dataset.exclBlock));
+    });
+    exclPanel.classList.toggle('hidden', state.group === 'm100' || state.group === 'chk');
+    toolbar.classList.toggle('subject-mode', state.group !== 'all');
+
+    var m = META[state.group] || { rec: 0, intro: 0, chall: 0, excl: '' };
+    var suffix = '';
+    if (state.rec) suffix += ' · 중학생 추천';
+    if (state.season !== 'all') suffix += ' · 2026 ' + (state.season === 'winter' ? '겨울' : '여름') + ' 책따세';
+    if (state.shelfOnly) suffix += ' · 내 서재';
+    if (state.availOnly) {
+      var li = libInfo(state.libKey);
+      suffix += ' · ' + esc(li ? li.name : '') + ' 대출가능';
+    }
+    if (q) suffix += ' · “' + esc(state.q.trim()) + '” 검색';
+    resultCount.innerHTML = '<b>' + shown + '</b>권 표시 중' + suffix;
+
+    if (shown === 0) {
+      if (state.shelfOnly && !state.shelf.length) {
+        emptyTitle.textContent = '내 서재가 비어 있어요';
+        emptyDesc.textContent = '책 카드 아래 ‘♥ 내 서재 담기’를 눌러 보고 싶은 책을 담아 보세요.';
+      } else if (state.availOnly && !state.shelfOnly) {
+        emptyTitle.textContent = '이 도서관에서 지금 빌릴 수 있는 책이 없어요';
+        emptyDesc.textContent = '다른 도서관을 골라 보거나 ‘도서관 대출 가능만 보기’를 꺼 보세요.';
+      } else if (state.shelfOnly) {
+        emptyTitle.textContent = '조건에 맞는 내 서재 책이 없습니다';
+        emptyDesc.textContent = '검색어나 필터를 바꿔 보세요.';
+      } else {
+        emptyTitle.textContent = '조건에 맞는 책이 없습니다';
+        emptyDesc.textContent = '검색어나 필터를 바꿔 보세요.';
+      }
+    } else {
+      emptyTitle.textContent = '조건에 맞는 책이 없습니다';
+      emptyDesc.textContent = '검색어나 필터를 바꿔 보세요.';
+    }
+    emptyMsg.classList.toggle('show', shown === 0);
+
+    recToggle.setAttribute('aria-pressed', state.rec ? 'true' : 'false');
+    recToggleN.textContent = m.rec;
+    recSumMain.textContent = m.rec + '권';
+    recSumSub.textContent = '입문 ' + m.intro + ' · 도전 ' + m.chall + ' · 눌러서 펼치기';
+    exclSumSub.textContent = m.excl + ' · 눌러서 펼치기';
+
+    var st = $('shelfToggle'), at = $('libAvailToggle');
+    if (st) { st.setAttribute('aria-pressed', state.shelfOnly ? 'true' : 'false'); }
+    if (at) { at.setAttribute('aria-pressed', state.availOnly ? 'true' : 'false'); }
+  }
+
+  /* ============================================================
+     7. 내 서재 (찜) — mb.v1.shelf
+     ============================================================ */
+  function paintShelf() {
+    $('shelfCount').textContent = String(state.shelf.length);
+    cardEls.forEach(function (c) {
+      var k = c.dataset.key;
+      var btn = c.querySelector('.cact.shelf');
+      if (!btn) return;
+      var on = state.shelf.indexOf(k) >= 0;
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      var ico = btn.querySelector('.cact-ico'), txt = btn.querySelector('.cact-txt');
+      if (ico) ico.textContent = on ? '♥' : '♡';
+      if (txt) txt.textContent = on ? '내 서재 담김' : '내 서재 담기';
+      var title = BOOKS[k] ? BOOKS[k].title : '';
+      btn.setAttribute('aria-label', '『' + title + '』 ' + (on ? '내 서재에서 빼기' : '내 서재 담기'));
+    });
+  }
+
+  function toggleShelf(key) {
+    if (!BOOKS[key]) return;
+    var i = state.shelf.indexOf(key);
+    if (i >= 0) state.shelf.splice(i, 1);
+    else state.shelf.push(key);
+    writeShelf();
+    paintShelf();
+    apply();
+    toast(i >= 0 ? '내 서재에서 뺐어요' : '내 서재에 담았어요 (' + state.shelf.length + '권)');
+  }
+
+  /* ============================================================
+     8. 내 동네 도서관 바 · 즐겨찾기
+     ============================================================ */
+  function renderLibFavs() {
+    var box = $('libFavs');
+    if (!box) return;
+    box.innerHTML = '';
+    state.favs.forEach(function (key) {
+      var info = libInfo(key);
+      if (!info) return;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'fav-chip' + (state.libKey === key ? ' on' : '');
+      b.setAttribute('data-lib', key);
+      b.appendChild(document.createTextNode('★ ' + info.name));
+      if (String(info.closed || '').trim() && isLibraryClosedToday(info.closed)) {
+        b.appendChild(el('span', 'fc-closed', '오늘 휴관'));
+      }
+      b.addEventListener('click', function () { selectLibrary(key); });
+      box.appendChild(b);
+    });
+  }
+
+  function updateLibBar() {
+    var info = state.libKey ? libInfo(state.libKey) : null;
+    var cur = $('libCurrent');
+    var nameEl = $('libCurrentName'), subEl = $('libCurrentSub'), closedEl = $('libCurrentClosed');
+    if (!info) {
+      cur.classList.add('is-empty');
+      nameEl.textContent = '도서관을 골라 주세요';
+      subEl.textContent = '전국 공공도서관 ' + KR_LIBS.length.toLocaleString('ko-KR') + '곳 · 실시간 대출 조회 ' + KR_LIBS.filter(function (x) { return !!x.engine; }).length + '곳';
+      closedEl.hidden = true;
+      closedEl.innerHTML = '';
+    } else {
+      cur.classList.remove('is-empty');
+      nameEl.textContent = info.name;
+      var live = libLive(info);
+      subEl.textContent = libRegionLabel(info) + ' · ' + (info.nw ? (live ? '실시간 대출 조회' : '실시간 조회 준비 중') : (live ? '지역 통합 · 실시간 대출 조회' : '사이트에서 확인'));
+      var ct = String(info.closed || '').trim();
+      closedEl.innerHTML = '';
+      if (ct) {
+        closedEl.hidden = false;
+        closedEl.appendChild(document.createTextNode(closedNoteText(ct)));
+        if (isLibraryClosedToday(ct)) closedEl.appendChild(closedBadgeNode());
+      } else {
+        closedEl.hidden = true;
+      }
+    }
+    renderLibFavs();
+    $('shelfCount').textContent = String(state.shelf.length);
+    $('libAvailToggle').setAttribute('aria-pressed', state.availOnly ? 'true' : 'false');
+    $('shelfToggle').setAttribute('aria-pressed', state.shelfOnly ? 'true' : 'false');
+    var at = $('libAvailToggle');
+    if (info && !libLive(info)) at.setAttribute('aria-disabled', 'true');
+    else at.removeAttribute('aria-disabled');
+  }
+
+  function setStatus(text) {
+    var s = $('libStatus');
+    if (s) s.textContent = text || '';
+  }
+
+  function toggleFav(key) {
+    if (!libInfo(key)) return;
+    var i = state.favs.indexOf(key);
+    if (i >= 0) state.favs.splice(i, 1);
+    else state.favs.push(key);
+    writeFavs();
+    renderLibFavs();
+    if ($('libPicker') && !$('libPicker').hidden) renderLibPicker();
+    toast(i >= 0 ? '즐겨찾기에서 뺐어요' : '즐겨찾기에 담았어요');
+  }
+
+  function selectLibrary(key) {
+    var info = libInfo(key);
+    if (!info) return;
+    state.availRunSeq += 1;       // 도서관이 바뀌면 진행 중이던 대출가능 확인은 멈춥니다
+    state.availRunning = false;
+    state.libKey = key;
+    writeJSON(KEYS.lib, key);
+
+    var live = libLive(info);
+    if (state.pendingFilter) {
+      state.pendingFilter = false;
+      if (live) state.availOnly = true;
+      else { state.availOnly = false; toast('이 도서관은 실시간 조회를 지원하지 않아 사이트에서 확인해야 해요'); }
+    }
+    if (!live) state.availOnly = false;
+
+    updateLibBar();
+    paintCardAvail();
+
+    if (state.pendingLoanKey) {
+      var k = state.pendingLoanKey;
+      state.pendingLoanKey = null;
+      apply();
+      startLibraryLookup(k);
+      return;
+    }
+    apply();
+    if (state.availOnly && live) runAvailLookup();
+    else if (!state.availOnly) setStatus('');
+    toast('「' + info.name + '」을 내 동네 도서관으로 정했어요');
+  }
+
+  /* ============================================================
+     9. 바텀 시트 열기/닫기
+     ============================================================ */
+  var SHEET_IDS = { picker: 'libPicker', lib: 'libSheet' };
+
+  function openSheet(name) {
+    var s = $(SHEET_IDS[name]);
+    if (!s) return;
+    s.hidden = false;
+    document.body.classList.add('sheet-open');
+  }
+
+  function closeSheet(name) {
+    var s = $(SHEET_IDS[name]);
+    if (s) s.hidden = true;
+    var anyOpen = false;
+    for (var k in SHEET_IDS) {
+      var x = $(SHEET_IDS[k]);
+      if (x && !x.hidden) anyOpen = true;
+    }
+    if (!anyOpen) document.body.classList.remove('sheet-open');
+    if (name === 'lib') {
+      state.lib = null;
+      state.libSeq += 1;
+    }
+    if (name === 'picker') {
+      state.pendingLoanKey = null;
+      state.pendingFilter = false;
+    }
+  }
+
+  function openPicker() {
+    state.pickRegion = '전체';
+    state.pickQuery = '';
+    $('libQuery').value = '';
+    openSheet('picker');
+    renderLibPicker();
+    askServerLibraries();   // 서버가 알려 주는 실시간 조회 가능 도서관 목록은 필요할 때 한 번만 확인
+    setTimeout(function () { try { $('libQuery').focus(); } catch (e) {} }, 60);
+  }
+
+  /* ============================================================
+     10. 도서관 찾기 (전국 1,355곳 검색 + ★ 즐겨찾기 + 선택)
+     ============================================================ */
+  function pickMatched(q, region) {
+    var out = [];
+    var i, info, hay;
+    for (i = 0; i < LIBS.length; i++) {
+      info = LIBS[i];
+      if (AGG_HIDDEN[info.key]) continue;
+      if (region !== '전체' && info.region !== region) continue;
+      hay = (info.name + ' ' + info.region).toLowerCase();
+      if (q && hay.indexOf(q) < 0) continue;
+      out.push(info);
+    }
+    for (i = 0; i < KR_LIBS.length; i++) {
+      info = KR_LIBS[i];
+      if (region !== '전체' && info.region !== region) continue;
+      hay = (info.name + ' ' + info.region + ' ' + info.sigungu).toLowerCase();
+      if (q && hay.indexOf(q) < 0) continue;
+      out.push(info);
+    }
+    return out;
+  }
+
+  function renderLibPicker() {
+    if ($('libPicker').hidden) return;
+    var regs = $('libRegions');
+    var list = $('libList');
+    regs.innerHTML = '';
+    libRegions().forEach(function (r) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'lib-region' + (state.pickRegion === r ? ' is-on' : '');
+      b.textContent = r;
+      b.addEventListener('click', function () {
+        state.pickRegion = r;
+        renderLibPicker();
+      });
+      regs.appendChild(b);
+    });
+
+    list.innerHTML = '';
+    var q = state.pickQuery.trim().toLowerCase();
+
+    if (!q && state.pickRegion === '전체') {
+      list.appendChild(el('p', 'lib-msg pick-empty',
+        '도서관 이름이나 동네(예: 수성, 범어, 정독, 해운대)를 입력하면 전국 공공도서관 ' + KR_LIBS.length.toLocaleString('ko-KR') + '곳 중에서 찾아 고를 수 있어요. 별(★)을 누르면 즐겨찾기에 담겨요.'));
+      return;
+    }
+
+    var found = pickMatched(q, state.pickRegion);
+    if (!found.length) {
+      list.appendChild(el('p', 'lib-msg', '찾는 도서관이 없어요. 다른 이름이나 지역으로 찾아보세요.'));
+      return;
+    }
+    if (found.length > PICK_LIMIT) {
+      list.appendChild(el('p', 'lib-msg pick-count',
+        found.length.toLocaleString('ko-KR') + '곳 중 앞 ' + PICK_LIMIT + '곳만 보여요. 이름이나 구·군을 더 넣어 찾아보세요.'));
+    }
+
+    found.slice(0, PICK_LIMIT).forEach(function (info) {
+      var live = libLive(info);
+      var faved = state.favs.indexOf(info.key) >= 0;
+      var chosen = state.libKey === info.key;
+
+      var row = el('div', 'lib-row' + (live ? ' live' : ''));
+      var main = el('div', 'lr-main');
+      var nm = el('div', 'lr-name', info.name);
+      if (info.nw === undefined && !AGG_HIDDEN[info.key]) {
+        nm.appendChild(document.createTextNode(' '));
+        nm.appendChild(el('span', 'lr-agg', '지역 통합'));
+      }
+      main.appendChild(nm);
+      var sub = el('div', 'lr-region');
+      sub.appendChild(document.createTextNode(libRegionLabel(info)));
+      if (live) sub.appendChild(el('span', 'lr-badge live', '실시간 조회'));
+      else if (!info.site) sub.appendChild(el('span', 'lr-badge', '홈페이지 없음'));
+      main.appendChild(sub);
+      main.appendChild(closedLineNode(info, 'lr-closed'));
+
+      var star = document.createElement('button');
+      star.type = 'button';
+      star.className = 'lib-star' + (faved ? ' on' : '');
+      star.textContent = '★';
+      star.title = '즐겨찾기';
+      star.setAttribute('aria-pressed', faved ? 'true' : 'false');
+      star.setAttribute('aria-label', info.name + ' 즐겨찾기');
+      star.addEventListener('click', function () { toggleFav(info.key); });
+
+      var go = document.createElement('button');
+      go.type = 'button';
+      go.className = 'lib-go ' + (chosen ? 'on-go' : (live ? 'live-go' : ''));
+      go.textContent = chosen ? '선택됨' : '선택';
+      go.setAttribute('aria-label', info.name + ' 내 동네 도서관으로 선택');
+      go.addEventListener('click', function () {
+        closeSheet('picker');
+        selectLibrary(info.key);
+      });
+
+      row.appendChild(main);
+      row.appendChild(star);
+      row.appendChild(go);
+      list.appendChild(row);
+    });
+  }
+
+  /* ============================================================
+     11. 실시간 대출 조회 — nw_lib_check_start / nw_lib_check_result
+     ============================================================ */
+  function isCopyAvail(c) {
+    if (!c) return false;
+    if (c.available) return true;
+    var s = String(c.status || '').replace(/\s+/g, ' ').trim();
+    return /^대출\s*가능|^비치\s*중/.test(s);
+  }
+
+  function normLocText(s) { return String(s || '').replace(/\s+/g, '').toLowerCase(); }
+
+  var LIB_ALIAS = {
+    '국채보상운동기념도서관': ['국채보상', '중앙'],
+    '국채보상운동기념회관': ['국채보상', '중앙'],
+    '대구광역시립중앙도서관': ['중앙'],
+    '2.28민주운동기념회관': ['2.28', '228'],
+    '2.28학생도서관': ['2.28', '228'],
+    '구로구립온누리도서관': ['온누리']
+  };
+
+  function libNameVariants(name) {
+    var raw = String(name || '');
+    var flat = raw.replace(/\s+/g, '').replace(/\([^)]*\)/g, '').replace(/\[[^\]]*\]/g, '');
+    var out = [];
+    function push(v) {
+      var n = normLocText(v);
+      if (n && n.length >= 2 && out.indexOf(n) < 0) out.push(n);
+    }
+    push(raw);
+    push(flat);
+    var core = flat.replace(/(서울특별시|서울시|부산광역시|대구광역시|인천광역시|광주광역시|대전광역시|울산광역시|세종특별자치시|경기도|강원특별자치도|강원도|충청북도|충청남도|전북특별자치도|전라북도|전라남도|경상북도|경상남도|제주특별자치도|제주도)/g, '')
+      .replace(/(통합|시립|구립|군립|도립|교육청|평생학습관|문화정보도서관|문화정보|정보도서관|작은도서관|어린이도서관|어린이|청소년|분관|도서관|문고|기념관|회관)/g, '');
+    if (core && core !== flat) push(core);
+    (LIB_ALIAS[flat] || LIB_ALIAS[raw.replace(/\s+/g, '')] || []).forEach(push);
+    return out;
+  }
+
+  function locTagNames(loc) {
+    var m = String(loc || '').match(/\[[^\]]{1,14}\]/g) || [];
+    return m.map(function (x) { return normLocText(x.replace(/[\[\]]/g, '')); });
+  }
+
+  function copyIsMine(loc, name) {
+    var a = normLocText(loc);
+    if (!a) return false;
+    var tags = locTagNames(loc);
+    var vars = libNameVariants(name);
+    for (var i = 0; i < vars.length; i++) {
+      var b = vars[i];
+      if (a.indexOf(b) >= 0) return true;
+      for (var j = 0; j < tags.length; j++) {
+        var t = tags[j];
+        if (t && (t.indexOf(b) >= 0 || b.indexOf(t) >= 0)) return true;
+      }
+    }
+    return false;
+  }
+
+  function titleScore(copyTitle, want) {
+    var a = normKey(copyTitle || ''), b = normKey(want || '');
+    if (!a || !b) return 3;
+    if (a === b) return 0;
+    if (a.indexOf(b) === 0) return 1;
+    if (a.indexOf(b) > 0) return 2;
+    return 3;
+  }
+
+  function copySortKey(c, wantTitle, filterName) {
+    if (!c) return 0;
+    var score = 0;
+    if (filterName && copyIsMine(c.location, filterName)) score += 4;
+    if (isCopyAvail(c)) score += 2;
+    score += (3 - titleScore(c.title, wantTitle));
+    return score;
+  }
+
+  function cleanLibLoc(loc) {
+    var s = String(loc || '').replace(/\s+/g, ' ').trim();
+    if (!s) return '';
+    s = s.replace(/\s*(청구기호|등록번호|대출가능여부|이용대상|매체구분|소장위치|별치기호)\s*[:：].*$/, '');
+    s = s.replace(/[·|]\s*$/, '');
+    return s.replace(/^[\s·:;,\-]+/, '').replace(/[\s·:;,]+$/, '').trim();
+  }
+
+  function shortLibStatus(status) {
+    var s = String(status || '').replace(/\s+/g, ' ').trim();
+    if (!s) return '대출중';
+    if (/대출\s*불가|대출중|관외/.test(s)) return '대출중';
+    if (/예약/.test(s)) return '예약중';
+    return s.length > 8 ? s.slice(0, 8) : s;
+  }
+
+  function copyRow(c) {
+    var line = el('div', 'copy');
+    var box = el('div', 'call-box');
+    box.appendChild(el('span', 'call-label', '청구기호'));
+    var scroll = el('span', 'call-scroll');
+    var call = String(c.call_no || '').trim();
+    scroll.appendChild(el('span', 'call' + (call ? '' : ' empty'), call || '청구기호 없음'));
+    box.appendChild(scroll);
+    line.appendChild(box);
+    var loc = cleanLibLoc(c.location);
+    if (loc) line.appendChild(el('div', 'copy-loc', loc));
+    if (state.lib && state.lib.filter && copyIsMine(c.location, state.lib.filter)) {
+      line.appendChild(el('span', 'copy-mine', '내 도서관'));
+    }
+    return line;
+  }
+
+  function libCoverNode(it) {
+    var span = el('span', 'lib-cover');
+    var b = BOOKS[it.key];
+    if (b && b.cover) {
+      var img = document.createElement('img');
+      img.loading = 'lazy';
+      img.alt = '';
+      img.src = b.cover;
+      span.appendChild(img);
+    }
+    return span;
+  }
+
+  function libSiteLink(st) {
+    var info = libInfo(st.rowKey || st.libKey || st.lib);
+    var base = (st.site || (info ? info.site : '') || '');
+    if (!base) return null;
+    var a = document.createElement('a');
+    a.className = 'lib-site-link';
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.href = base + encodeURIComponent(st.items && st.items.length === 1 ? st.items[0].title : '');
+    a.textContent = st.name + ' 사이트에서 직접 보기 ↗';
+    return a;
+  }
+
+  /* ---- 도서관 대출 가능 캐시 갱신 + 카드 버튼 표시 ---- */
+  function cacheFromResult(r, libKey) {
+    if (!r || !r.key) return;
+    if (r.error) { putAvail(libKey, r.key, 0, 0, true); return; }
+    var copies = Array.isArray(r.copies) ? r.copies : [];
+    var a = 0;
+    for (var i = 0; i < copies.length; i++) if (isCopyAvail(copies[i])) a++;
+    putAvail(libKey, r.key, a, copies.length, false);
+  }
+
+  function paintCardAvail() {
+    var info = state.libKey ? libInfo(state.libKey) : null;
+    var live = info && libLive(info);
+    cardEls.forEach(function (c) {
+      var k = c.dataset.key;
+      var btn = c.querySelector('.cact.loan');
+      if (!btn) return;
+      var e = live ? getAvail(k) : null;
+      btn.classList.remove('ok', 'no', 'none');
+      var ico, txt, aria;
+      var title = BOOKS[k] ? BOOKS[k].title : '';
+      if (e && !e.err) {
+        if (e.a > 0) { btn.classList.add('ok'); ico = '✅'; txt = '대출가능 ' + e.a; aria = '『' + title + '』 ' + info.name + '에서 대출가능 ' + e.a + '권. 눌러서 상세 보기'; }
+        else if (e.n > 0) { btn.classList.add('no'); ico = '📕'; txt = '대출중'; aria = '『' + title + '』 ' + info.name + '에서 지금 대출중. 눌러서 상세 보기'; }
+        else { btn.classList.add('none'); ico = '📭'; txt = '소장 없음'; aria = '『' + title + '』 ' + info.name + '에 소장본 없음. 눌러서 상세 보기'; }
+      } else {
+        ico = '📚'; txt = '도서관 대출 확인'; aria = '『' + title + '』 도서관 대출 확인';
+      }
+      var iEl = btn.querySelector('.cact-ico'), tEl = btn.querySelector('.cact-txt');
+      if (iEl) iEl.textContent = ico;
+      if (tEl) tEl.textContent = txt;
+      btn.setAttribute('aria-label', aria);
+    });
+  }
+
+  /* ---- 도서관 대출 조회 시트 ---- */
+  function startLibraryLookup(bookKey) {
+    var b = BOOKS[bookKey];
+    if (!b) return;
+    var info = state.libKey ? libInfo(state.libKey) : null;
+    if (!info) {
+      state.pendingLoanKey = bookKey;
+      openPicker();
+      toast('먼저 책을 확인할 도서관을 골라 주세요');
+      return;
+    }
+    var engine = engineOf(info);
+    var live = liveOk(engine);
+    state.libSeq += 1;
+    var seq = state.libSeq;
+    state.lib = {
+      libKey: state.libKey,
+      rowKey: state.libKey,
+      engine: engine,
+      name: info.name,
+      site: info.site || '',
+      closed: String(info.closed || ''),
+      filter: pickFilterName(info),
+      built: live,
+      items: [{ key: bookKey, title: b.title }],
+      itemKey: bookKey,
+      copies: {},
+      failed: {},
+      pending: [],
+      phase: live ? 'start' : 'unsupported',
+      chunkTotal: 1,
+      chunkDone: 0,
+      seq: seq
+    };
+    openSheet('lib');
+    renderLibSheet();
+    if (!live) return;
+
+    rpc('nw_lib_check_start', {
+      p_lib: engine,
+      p_queries: state.lib.items.map(function (it) { return { key: it.key, title: it.title, lib_name: info.name }; })
+    }).then(function (res) {
+      if (!state.lib || state.lib.seq !== seq) return;
+      ((res && res.cached) || []).forEach(function (r) { applyLibResult(r); cacheFromResult(r, state.lib.rowKey); });
+      ((res && res.requests) || []).forEach(function (r) {
+        if (r && r.id !== undefined && r.id !== null) state.lib.pending.push(r);
+      });
+      if (!state.lib.pending.length) { finishSingleLookup(); return; }
+      state.lib.phase = 'poll';
+      renderLibSheet();
+      pollLibrary(0);
+    }).catch(function (err) {
+      if (!state.lib || state.lib.seq !== seq) return;
+      if (isMissingFunction(err)) {
+        state.lib.phase = 'setup';
+      } else if (isUnknownLib(err)) {
+        liveDenied[engine] = 1;
+        state.lib.phase = 'unsupported';
+        state.lib.softNote = '이 도서관의 실시간 조회는 서버 준비가 끝나면 열려요.';
+      } else {
+        state.lib.phase = 'error';
+        state.lib.error = (err && err.message) ? String(err.message).slice(0, 120) : '';
+      }
+      renderLibSheet();
+    });
+  }
+
+  function applyLibResult(r) {
+    if (!state.lib || !r || !r.key) return;
+    if (r.error) state.lib.failed[r.key] = r.error;
+    state.lib.copies[r.key] = Array.isArray(r.copies) ? r.copies : [];
+    if (r.lib) state.lib.lib = r.lib;
+  }
+
+  function finishSingleLookup() {
+    if (!state.lib) return;
+    state.lib.phase = 'done';
+    renderLibSheet();
+    saveAvail();
+    paintCardAvail();
+    if (state.availOnly) apply();
+  }
+
+  function pollLibrary(tries) {
+    if (!state.lib || state.lib.phase !== 'poll') return;
+    var limit = Math.max(30, (state.lib.chunkTotal || 1) * 25);
+    if (tries > limit) {
+      state.lib.phase = 'done';
+      state.lib.timedOut = true;
+      renderLibSheet();
+      return;
+    }
+    var seq = state.lib.seq;
+    setTimeout(function () {
+      if (!state.lib || state.lib.seq !== seq) return;
+      if (!state.lib.pending.length) { finishSingleLookup(); return; }
+      var batch = state.lib.pending.slice(0, LIB_POLL_BATCH);
+      var rest = state.lib.pending.slice(LIB_POLL_BATCH);
+      rpc('nw_lib_check_result', { p_ids: batch }).then(function (res) {
+        if (!state.lib || state.lib.seq !== seq) return;
+        ((res && res.results) || []).forEach(function (r) { applyLibResult(r); cacheFromResult(r, state.lib.rowKey); });
+        state.lib.pending = ((res && res.pending) || []).concat(rest);
+        if (!state.lib.pending.length) { finishSingleLookup(); return; }
+        renderLibSheet();
+        pollLibrary(tries + 1);
+      }).catch(function (err) {
+        if (!state.lib || state.lib.seq !== seq) return;
+        state.lib.phase = 'error';
+        state.lib.error = (err && err.message) ? String(err.message).slice(0, 120) : '';
+        renderLibSheet();
+      });
+    }, 800);
+  }
+
+  function renderLibSheet() {
+    var body = $('libBody');
+    if (!body) return;
+    body.innerHTML = '';
+    var st = state.lib;
+    if (!st) return;
+
+    $('libSheetTitle').textContent = st.name + ' 대출 조회';
+
+    var closedText = String(st.closed || '');
+    if (!closedText) {
+      var libNow = libInfo(st.rowKey || st.libKey);
+      if (libNow) closedText = String(libNow.closed || '');
+    }
+    if (closedText) {
+      var cban = el('div', 'lib-closed-banner');
+      cban.appendChild(el('span', 'lcb-cal', '🗓'));
+      cban.appendChild(el('span', 'lcb-text', closedNoteText(closedText)));
+      if (isLibraryClosedToday(closedText)) cban.appendChild(closedBadgeNode());
+      body.appendChild(cban);
+    }
+
+    if (st.phase === 'setup' || st.phase === 'error' || st.phase === 'unsupported') {
+      if (st.error && window.console) console.warn('[library]', st.error);
+      var msg = st.phase === 'setup'
+        ? '실시간 도서관 조회를 준비 중이에요. 잠시 뒤 다시 시도하거나, 아래 도서관 사이트에서 직접 확인해 주세요.'
+        : (st.phase === 'unsupported'
+          ? ((st.softNote ? st.softNote + ' ' : '') + '이 도서관은 앱에서 바로 대출 여부를 조회하지 못해요. 아래 도서관 사이트에서 직접 확인해 주세요.')
+          : '도서관에 물어보지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+      body.appendChild(el('p', 'cap-status warn', msg));
+      if (st.phase !== 'unsupported') {
+        var retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'mini-btn solid';
+        retry.style.marginTop = '10px';
+        retry.textContent = '다시 찾아보기';
+        retry.addEventListener('click', function () { startLibraryLookup(st.itemKey); });
+        body.appendChild(retry);
+      }
+      var siteLink = libSiteLink(st);
+      if (siteLink) body.appendChild(siteLink);
+      return;
+    }
+
+    var totalAvail = 0, totalNone = 0, totalWait = 0;
+    st.items.forEach(function (it) {
+      var copies = st.copies[it.key];
+      if (!copies || st.failed[it.key]) { totalWait += 1; return; }
+      var av = copies.filter(isCopyAvail);
+      if (av.length) totalAvail += 1; else totalNone += 1;
+    });
+
+    var sum = el('div', 'lib-summary');
+    function stat(num, label, cls) {
+      var d = el('div', 'lib-stat' + (cls ? ' ' + cls : ''));
+      d.appendChild(el('b', '', num));
+      d.appendChild(el('span', '', label));
+      sum.appendChild(d);
+    }
+    stat(st.items.length, '찾아본 책');
+    stat(totalAvail, '지금 대출가능', 'ok');
+    stat(totalNone, '빌릴 수 없음', 'no');
+    body.appendChild(sum);
+
+    if (totalWait) {
+      body.appendChild(el('p', 'cap-status', st.phase === 'done'
+        ? '확인하지 못한 책이 ' + totalWait + '권 있어요. 잠시 뒤 다시 찾아봐 주세요.'
+        : '도서관에 확인하는 중… ' + totalWait + '권 남았어요'));
+    }
+
+    var list = el('div', '');
+    st.items.forEach(function (it) {
+      var copies = st.copies[it.key];
+      var b = BOOKS[it.key];
+      if (!copies || st.failed[it.key]) {
+        var wcard = el('div', 'lib-book');
+        var whead = el('div', 'lib-book-head');
+        whead.appendChild(libCoverNode(it));
+        var wt = el('div', 'lib-book-title', it.title);
+        if (b && b.author) wt.appendChild(el('small', '', b.author));
+        whead.appendChild(wt);
+        var gaveUp = !!(copies || st.failed[it.key]);
+        whead.appendChild(el('span', 'pill wait', gaveUp ? '확인 실패' : '확인 중'));
+        wcard.appendChild(whead);
+        if (gaveUp) wcard.appendChild(el('div', 'copy-sub', '도서관 응답을 받지 못했어요. 잠시 뒤 다시 찾아봐 주세요.'));
+        list.appendChild(wcard);
+        return;
+      }
+
+      var av = copies.filter(isCopyAvail);
+      if (!av.length) return;
+
+      av.sort(function (a, b2) { return copySortKey(b2, it.title, st.filter) - copySortKey(a, it.title, st.filter); });
+
+      var card = el('div', 'lib-book');
+      var head = el('div', 'lib-book-head');
+      head.appendChild(libCoverNode(it));
+      var tt = el('div', 'lib-book-title', it.title);
+      if (b && b.author) tt.appendChild(el('small', '', b.author));
+      head.appendChild(tt);
+      head.appendChild(el('span', 'pill ok', av.length > 1 ? '대출가능 ' + av.length : '대출가능'));
+      card.appendChild(head);
+
+      if (st.filter && !av.some(function (c) { return copyIsMine(c.location, st.filter); })) {
+        card.appendChild(el('div', 'copy-sub', '고른 도서관 소장 없음 · 인근 도서관 소장본'));
+      }
+
+      av.slice(0, 4).forEach(function (c) { card.appendChild(copyRow(c)); });
+      if (av.length > 4) card.appendChild(el('div', 'copy-sub', '같은 책이 ' + (av.length - 4) + '권 더 있어요'));
+      list.appendChild(card);
+    });
+    body.appendChild(list);
+
+    var others = [];
+    st.items.forEach(function (it) {
+      var copies = st.copies[it.key];
+      if (!copies || st.failed[it.key]) return;
+      if (copies.some(isCopyAvail)) return;
+      others.push({ it: it, copies: copies });
+    });
+
+    if (others.length) {
+      var sep = el('div', 'lib-sep');
+      sep.appendChild(el('span', '', '지금은 빌릴 수 없는 책 ' + others.length + '권'));
+      body.appendChild(sep);
+      others.forEach(function (o) {
+        o.copies.sort(function (a, b2) { return copySortKey(b2, o.it.title, st.filter) - copySortKey(a, o.it.title, st.filter); });
+      });
+      others.forEach(function (o) {
+        var b = BOOKS[o.it.key];
+        var card = el('div', 'lib-book muted');
+        var head = el('div', 'lib-book-head');
+        head.appendChild(libCoverNode(o.it));
+        var tt = el('div', 'lib-book-title', o.it.title);
+        if (b && b.author) tt.appendChild(el('small', '', b.author));
+        head.appendChild(tt);
+        var stText = o.copies.length ? String(o.copies[0].status || '') : '';
+        if (!o.copies.length) head.appendChild(el('span', 'pill no', '이 도서관에 없음'));
+        else if (/문의/.test(stText)) head.appendChild(el('span', 'pill wait', '소장정보 확인불가'));
+        else head.appendChild(el('span', 'pill no', shortLibStatus(stText)));
+        card.appendChild(head);
+        if (o.copies.length) {
+          o.copies.slice(0, 3).forEach(function (c) { card.appendChild(copyRow(c)); });
+          if (o.copies.length > 3) card.appendChild(el('div', 'copy-sub', '같은 책이 ' + (o.copies.length - 3) + '권 더 있어요'));
+        }
+        body.appendChild(card);
+      });
+    }
+
+    body.appendChild(el('p', 'lib-note', '청구기호는 서가에서 책을 찾는 번호예요. 대출 여부는 조회한 순간의 상태라서, 방문 전에 한 번 더 확인하시면 좋아요.'));
+    var siteLink2 = libSiteLink(st);
+    if (siteLink2) body.appendChild(siteLink2);
+  }
+
+  /* ============================================================
+     12. 도서관 대출 가능만 보기 — 보이는 책들을 묶음으로 확인
+     ============================================================ */
+  function uncheckedVisibleKeys() {
+    var q = state.q.trim().toLowerCase();
+    var toks = tokens(q);
+    var keys = [];
+    cardEls.forEach(function (c) {
+      if (!passesBase(c, toks)) return;
+      if (getAvail(c.dataset.key)) return;
+      keys.push(c.dataset.key);
+    });
+    return keys;
+  }
+
+  function runAvailLookup() {
+    var info = state.libKey ? libInfo(state.libKey) : null;
+    if (!state.availOnly || !info || !libLive(info)) return;
+    if (state.availRunning) return;
+    var keys = uncheckedVisibleKeys();
+    if (!keys.length) {
+      updateAvailStatus(0, 0, true);
+      return;
+    }
+    state.availRunning = true;
+    state.availRunSeq += 1;
+    var seq = state.availRunSeq;
+    var libKey = state.libKey;
+    var engine = engineOf(info);
+    var chunks = [];
+    for (var i = 0; i < keys.length; i += LIB_CHUNK) chunks.push(keys.slice(i, i + LIB_CHUNK));
+    var at = 0, checked = 0, total = keys.length;
+    var pending = [];
+    var libName = info.name;
+
+    function alive() {
+      return seq === state.availRunSeq && state.availOnly && state.libKey === libKey;
+    }
+    function stop() {
+      if (seq === state.availRunSeq) state.availRunning = false;
+    }
+    function progress() {
+      updateAvailStatus(checked, total, false);
+    }
+    function sendChunk() {
+      if (!alive()) { stop(); return; }
+      if (at >= chunks.length) {
+        if (!pending.length) { finish(); return; }
+        poll(0);
+        return;
+      }
+      var chunk = chunks[at];
+      at += 1;
+      rpc('nw_lib_check_start', {
+        p_lib: engine,
+        p_queries: chunk.map(function (k) { return { key: k, title: BOOKS[k].title, lib_name: libName }; })
+      }).then(function (res) {
+        if (!alive()) { stop(); return; }
+        ((res && res.cached) || []).forEach(function (r) { cacheFromResult(r, libKey); if (r && r.key) checked += 1; });
+        ((res && res.requests) || []).forEach(function (r) {
+          if (r && r.id !== undefined && r.id !== null) pending.push(r);
+        });
+        paintCardAvail();
+        apply();
+        progress();
+        nextChunk();
+      }).catch(function (err) {
+        if (!alive()) { stop(); return; }
+        if (isMissingFunction(err) || isUnknownLib(err)) {
+          if (!isMissingFunction(err)) liveDenied[engine] = 1;
+          state.availOnly = false;
+          state.availRunning = false;
+          setStatus('이 도서관은 지금 실시간 조회를 할 수 없어요.');
+          apply();
+          return;
+        }
+        chunk.forEach(function (k) { putAvail(libKey, k, 0, 0, true); checked += 1; });
+        paintCardAvail();
+        apply();
+        nextChunk();
+      });
+    }
+    function nextChunk() {
+      if (!alive()) { stop(); return; }
+      if (at === 0) { sendChunk(); return; }
+      setTimeout(sendChunk, LIB_CHUNK_PAUSE);
+    }
+    function poll(tries) {
+      if (!alive()) { stop(); return; }
+      if (!pending.length) { finish(); return; }
+      if (tries > Math.max(30, chunks.length * 25)) {
+        pending.forEach(function (r) { if (r && r.key) { putAvail(libKey, r.key, 0, 0, true); checked += 1; } });
+        pending = [];
+        finish();
+        return;
+      }
+      setTimeout(function () {
+        if (!alive()) { stop(); return; }
+        var batch = pending.slice(0, LIB_POLL_BATCH);
+        var rest = pending.slice(LIB_POLL_BATCH);
+        rpc('nw_lib_check_result', { p_ids: batch }).then(function (res) {
+          if (!alive()) { stop(); return; }
+          ((res && res.results) || []).forEach(function (r) { cacheFromResult(r, libKey); if (r && r.key) checked += 1; });
+          pending = ((res && res.pending) || []).concat(rest);
+          paintCardAvail();
+          apply();
+          progress();
+          poll(tries + 1);
+        }).catch(function () {
+          if (!alive()) { stop(); return; }
+          batch.forEach(function (r) { if (r && r.key) { putAvail(libKey, r.key, 0, 0, true); checked += 1; } });
+          pending = rest;
+          poll(tries + 1);
+        });
+      }, 800);
+    }
+    function finish() {
+      if (seq !== state.availRunSeq) return;
+      state.availRunning = false;
+      saveAvail();
+      var infoNow = libInfo(state.libKey);
+      var m = state.avail[state.libKey] || {};
+      var cnt = 0, known = 0;
+      Object.keys(m).forEach(function (k2) {
+        if (m[k2] && !m[k2].err) { known += 1; if (m[k2].a > 0) cnt += 1; }
+      });
+      setStatus('🏛 「' + (infoNow ? infoNow.name : '') + '」에서 지금 대출 가능한 책 ' + cnt + '권 (확인 ' + known + '권)');
+      paintCardAvail();
+      apply();
+      // 필터가 바뀌며 새로 보인 책이 있으면 이어서 확인
+      setTimeout(function () {
+        if (!state.availOnly || state.availRunning) return;
+        if (uncheckedVisibleKeys().length) runAvailLookup();
+      }, 50);
+    }
+
+    progress();
+    nextChunk();
+  }
+
+  function updateAvailStatus(checked, total, done) {
+    var info = state.libKey ? libInfo(state.libKey) : null;
+    if (!state.availOnly || !info) { setStatus(''); return; }
+    if (done) {
+      setStatus('🏛 「' + info.name + '」에서 지금 대출 가능한 책만 보여드려요');
+      return;
+    }
+    setStatus('🏛 「' + info.name + '」에서 대출 가능한 책 확인 중… ' + checked + '/' + total);
+  }
+
+  /* ============================================================
+     13. 이벤트 연결
+     ============================================================ */
+  function bind() {
+    tabs.forEach(function (t) {
+      t.addEventListener('click', function () { selectGroup(t.dataset.group); apply(); });
+    });
+    srcCards.forEach(function (b) {
+      b.addEventListener('click', function () {
+        selectGroup(b.dataset.goto);
+        apply();
+        if (mainEl && mainEl.scrollIntoView) mainEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        else if (window.scrollTo) window.scrollTo({ top: mainEl.offsetTop - 100, behavior: 'smooth' });
+      });
+    });
+    chipBtns.forEach(function (ch) {
+      ch.addEventListener('click', function () {
+        state.part = ch.dataset.part;
+        if (ch.dataset.part === 'all') state.season = 'all';
+        apply();
+      });
+    });
+    seasonChips.forEach(function (ch) {
+      ch.addEventListener('click', function () { state.season = ch.dataset.season; apply(); });
+    });
+    recToggle.addEventListener('click', function () { state.rec = !state.rec; apply(); });
+    var timer = null;
+    searchInput.addEventListener('input', function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () { state.q = searchInput.value || ''; apply(); }, 80);
+    });
+    searchInput.addEventListener('search', function () { state.q = searchInput.value || ''; apply(); });
+
+    /* 카드 버튼 (이벤트 위임) */
+    mainEl.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('.cact') : null;
+      if (!btn) return;
+      var card = btn.closest('.card');
+      if (!card) return;
+      var key = card.dataset.key;
+      var act = btn.getAttribute('data-act');
+      if (act === 'loan') startLibraryLookup(key);
+      else if (act === 'shelf') toggleShelf(key);
+    });
+
+    /* 도서관 바 */
+    $('libPickBtn').addEventListener('click', openPicker);
+    $('libCurrent').addEventListener('click', openPicker);
+    $('shelfToggle').addEventListener('click', function () {
+      state.shelfOnly = !state.shelfOnly;
+      apply();
+      if (state.shelfOnly && !state.shelf.length) toast('아직 내 서재가 비어 있어요. 책 카드의 ♥ 내 서재 담기를 눌러 담아 보세요.');
+    });
+    $('libAvailToggle').addEventListener('click', function () {
+      if (!state.availOnly) {
+        var info = state.libKey ? libInfo(state.libKey) : null;
+        if (!info) {
+          state.pendingFilter = true;
+          openPicker();
+          toast('도서관을 고르면 대출 가능한 책만 보여드려요');
+          return;
+        }
+        if (!libLive(info)) {
+          toast('이 도서관은 실시간 대출 조회를 지원하지 않아요');
+          return;
+        }
+        state.availOnly = true;
+        apply();
+        runAvailLookup();
+      } else {
+        state.availOnly = false;
+        state.availRunSeq += 1;
+        state.availRunning = false;
+        setStatus('');
+        apply();
+        paintCardAvail();
+      }
+      $('libAvailToggle').setAttribute('aria-pressed', state.availOnly ? 'true' : 'false');
+    });
+
+    /* 도서관 찾기 시트 */
+    $('libQuery').addEventListener('input', function () {
+      state.pickQuery = $('libQuery').value || '';
+      renderLibPicker();
+    });
+
+    var closers = document.querySelectorAll('[data-close]');
+    for (var c = 0; c < closers.length; c++) {
+      closers[c].addEventListener('click', function (e) {
+        closeSheet(e.currentTarget.getAttribute('data-close'));
+      });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { closeSheet('picker'); closeSheet('lib'); }
+    });
+  }
+
+  /* ============================================================
+     14. 시작
+     ============================================================ */
+  function boot() {
+    $('libTotalCount').textContent = KR_LIBS.length.toLocaleString('ko-KR');
+    bind();
+    updateLibBar();
+    paintShelf();
+    paintCardAvail();
+    apply();
+    window.__mbReady = true;
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
