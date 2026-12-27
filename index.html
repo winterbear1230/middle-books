@@ -390,9 +390,12 @@ footer p{margin:0 0 4px}
 .lib-current.is-empty{border-style:dashed;border-color:#d9c9a6;background:#fffdf7}
 .lib-current.is-empty .lc-name{color:var(--sub)}
 .lib-pick{min-height:36px;padding:5px 13px;border-radius:11px;background:var(--gold);border:1px solid #b08a36;color:#2a1e05;font-size:12.5px;font-weight:800;white-space:nowrap}
-.lib-clear{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:5px 10px;border-radius:11px;border:1.5px solid #e2c7c0;background:#fff6f4;color:#9a3a2b;font-size:12px;font-weight:800;white-space:nowrap;flex:none}
+.lib-clear{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:5px 10px;border-radius:11px;border:1.5px solid #e7c7c0;background:#fff6f4;color:#9a3a2b;font-size:12px;font-weight:800;white-space:nowrap;flex:none}
 .lib-clear:hover{background:#fdece8;border-color:#d8a69a}
 .lib-clear[hidden]{display:none}
+.lib-home-link{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:5px 11px;border-radius:11px;border:1.5px solid #9fc2e0;background:#f3f9fe;color:#1b4f7e;font-size:12px;font-weight:800;white-space:nowrap;flex:none;text-decoration:none}
+.lib-home-link:hover{background:#e2f1fc;border-color:#7fb0d8}
+.lib-home-link[hidden]{display:none}
 .lib-curbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 10px;padding:8px 10px;border-radius:12px;background:#f7f2e7;border:1px solid #e6d9bd}
 .lib-curbar[hidden]{display:none}
 .lib-curbar .lcb-now{flex:1 1 auto;min-width:0;font-size:12px;font-weight:700;color:var(--ink);line-height:1.35;word-break:keep-all}
@@ -510,7 +513,8 @@ body.sheet-open{overflow:hidden}
 .lib-sep::after{content:"";flex:1;height:1px;background:var(--line)}
 .lib-note{margin:14px 0 0;font-size:11.5px;line-height:1.6;color:var(--sub)}
 .lib-note.mine-note{color:#6b5a3e;font-weight:700}
-.lib-site-link{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:#7a5a1c;text-decoration:underline;text-underline-offset:3px}
+.lib-site-link{display:inline-flex;align-items:center;justify-content:center;gap:4px;margin-top:10px;min-height:36px;padding:6px 15px;border-radius:10px;border:1.5px solid #9fc2e0;background:#f3f9fe;color:#1b4f7e;font-size:12.5px;font-weight:800;text-decoration:none;white-space:nowrap}
+.lib-site-link:hover{background:#e2f1fc;border-color:#7fb0d8}
 .mini-btn{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 14px;border-radius:10px;font-size:12.5px;font-weight:800;border:1px solid var(--line);background:#fff;color:var(--ink)}
 .mini-btn.solid{background:var(--navy);border-color:var(--navy);color:#fff}
 .cap-status{margin:8px 0 0;font-size:12px;color:var(--sub);line-height:1.5}
@@ -530,6 +534,7 @@ body.sheet-open .toast.show{transform:translate(-50%,0)}
   .libbar-cur{order:3;flex:1 1 100%;display:flex;flex-wrap:nowrap;align-items:stretch;gap:6px;min-width:0}
   .lib-current{flex:1 1 auto;min-width:0;min-height:34px;padding:4px 9px}
   .lib-clear{flex:none;min-height:34px;padding:4px 8px;font-size:11px}
+  .lib-home-link{flex:none;min-height:34px;padding:4px 8px;font-size:11px}
   .lib-toggle{font-size:11.4px;padding:4px 9px;min-height:31px}
   .card-acts{flex-direction:column;gap:4px;padding-top:7px}
   .cact{width:100%;min-height:28px;padding:4px 6px;font-size:11px}
@@ -549,6 +554,10 @@ body.sheet-open .toast.show{transform:translate(-50%,0)}
   .libbar-label{color:var(--gold-ink)}
   .lib-clear{background:#3a2229;border-color:#5a3540;color:#e79aac}
   .lib-clear:hover{background:#452a32}
+  .lib-home-link{background:#17293b;border-color:#35567a;color:#9dc0e8}
+  .lib-home-link:hover{background:#1d344b}
+  .lib-site-link{background:#17293b;border-color:#35567a;color:#9dc0e8}
+  .lib-site-link:hover{background:#1d344b}
   .lib-curbar{background:#222532;border-color:#3b4054}
   .lib-curbar .lcb-now{color:var(--ink)}
   .lib-curbar .lib-clear-sheet{background:#3a2229;border-color:#5a3540;color:#e79aac}
@@ -631,6 +640,7 @@ body.sheet-open .toast.show{transform:translate(-50%,0)}
           <span class="lc-sub" id="libCurrentSub">전국 공공도서관 1,355곳 · 실시간 대출 조회 344곳</span>
           <span class="lc-closed" id="libCurrentClosed" hidden></span>
         </button>
+        <a class="lib-home-link" id="libHomeLink" hidden target="_blank" rel="noopener noreferrer">홈페이지 ↗</a>
         <button type="button" class="lib-clear" id="libClearBtn" hidden aria-label="우리동네 도서관 선택 해제">✕ 선택 해제</button>
       </div>
       <button type="button" class="lib-pick" id="libPickBtn">🏛 도서관 선택 · 변경</button>
@@ -4192,10 +4202,10 @@ body.sheet-open .toast.show{transform:translate(-50%,0)}
     <div class="sheet-body">
       <div class="lib-curbar" id="libCurBar" hidden>
         <span class="lcb-now">지금 선택: <b id="libCurBarName"></b></span>
-        <button type="button" class="lib-clear-sheet" id="libPickerClear">선택 해제 (도서관 안 고르기)</button>
+        <button type="button" class="lib-clear-sheet" id="libPickerClear" aria-label="선택한 도서관 해제">선택 해제</button>
       </div>
       <p class="lib-hint" id="libPickerHint">전국 공공도서관 <b id="libTotalCount">1,355</b>곳 중에서 이름·지역·구·군으로 찾아 고르세요. 별(★)을 누르면 즐겨찾기에 담깁니다. (이 기기에만 저장)</p>
-      <div class="lib-search"><input id="libQuery" type="search" placeholder="도서관 이름, 지역, 구·군 검색 (예: 수성, 범어, 정독, 해운대)" aria-label="도서관 찾기" autocomplete="off" /></div>
+      <div class="lib-search"><input id="libQuery" type="search" placeholder="도서관 이름, 지역, 구·군 검색 (예: 정독, 해운대)" aria-label="도서관 찾기" autocomplete="off" /></div>
       <div class="lib-regions" id="libRegions"></div>
       <div class="lib-list" id="libList"></div>
     </div>
@@ -4218,6 +4228,6 @@ body.sheet-open .toast.show{transform:translate(-50%,0)}
 
 <script>window.__MB_META = {"all": {"rec": 76, "intro": 61, "chall": 15, "excl": "수학 25권 · 과학 26권"}, "math": {"rec": 15, "intro": 8, "chall": 7, "excl": "수학 25권"}, "science": {"rec": 16, "intro": 10, "chall": 6, "excl": "과학 26권"}, "m100": {"rec": 14, "intro": 12, "chall": 2, "excl": "제외 없음"}, "chk": {"rec": 31, "intro": 31, "chall": 0, "excl": "제외 없음"}};</script>
 <script src="libraries-kr.js?v=1" defer></script>
-<script src="app.js?v=3" defer></script>
+<script src="app.js?v=4" defer></script>
 </body>
 </html>

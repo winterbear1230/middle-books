@@ -297,6 +297,29 @@
 
   function libLive(info) { return liveOk(engineOf(info)); }
 
+  /* 도서관 홈페이지 주소 — 라이브러리 데이터의 site(또는 url·homepage) 필드.
+     주소가 없으면 네이버 검색으로 대신 연결합니다. */
+  function libHomeUrl(info) {
+    if (!info) return '';
+    var u = String(info.site || info.url || info.homepage || '').trim();
+    return /^https?:\/\//i.test(u) ? u : '';
+  }
+  function libSearchUrl(name) {
+    return 'https://search.naver.com/search.naver?query=' + encodeURIComponent(String(name || '').trim() + ' 도서관');
+  }
+  function fillLibLink(a, name, url) {
+    if (url) {
+      a.href = url;
+      a.textContent = '홈페이지 ↗';
+      a.setAttribute('aria-label', name + ' 홈페이지 새 창으로 열기');
+    } else {
+      a.href = libSearchUrl(name);
+      a.textContent = '도서관 검색 ↗';
+      a.setAttribute('aria-label', name + ' 도서관 검색 새 창으로 열기');
+    }
+    return a;
+  }
+
   function libRegions() {
     var order = ['서울', '부산', '인천', '대구', '대전', '광주', '울산', '세종',
       '경기', '경남', '경북', '충남', '전남', '전북', '충북', '강원', '제주'];
@@ -763,6 +786,12 @@
     }
     var clearBtn = $('libClearBtn');
     if (clearBtn) clearBtn.hidden = !info;
+    var homeLink = $('libHomeLink');
+    if (homeLink) {
+      var showHome = !!(info && !libLive(info));   // 실시간 조회 미지원·준비 중일 때만 상단에 바로가기
+      homeLink.hidden = !showHome;
+      if (showHome) fillLibLink(homeLink, info.name, libHomeUrl(info));
+    }
     renderLibFavs();
     $('shelfCount').textContent = String(state.shelf.length);
     $('libAvailToggle').setAttribute('aria-pressed', state.availOnly ? 'true' : 'false');
@@ -945,7 +974,7 @@
 
     if (!q && state.pickRegion === '전체') {
       list.appendChild(el('p', 'lib-msg pick-empty',
-        '도서관 이름이나 동네(예: 수성, 범어, 정독, 해운대)를 입력하면 전국 공공도서관 ' + KR_LIBS.length.toLocaleString('ko-KR') + '곳 중에서 찾아 고를 수 있어요. 별(★)을 누르면 즐겨찾기에 담겨요.'));
+        '도서관 이름이나 동네(예: 정독, 해운대)를 입력하면 전국 공공도서관 ' + KR_LIBS.length.toLocaleString('ko-KR') + '곳 중에서 찾아 고를 수 있어요. 별(★)을 누르면 즐겨찾기에 담겨요.'));
       return;
     }
 
@@ -1131,15 +1160,14 @@
 
   function libSiteLink(st) {
     var info = libInfo(st.rowKey || st.libKey || st.lib);
-    var base = (st.site || (info ? info.site : '') || '');
-    if (!base) return null;
+    var name = st.name || (info ? info.name : '');
+    if (!name) return null;
+    var url = libHomeUrl(info) || libHomeUrl({ site: st.site || '' });
     var a = document.createElement('a');
     a.className = 'lib-site-link';
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
-    a.href = base + encodeURIComponent(st.items && st.items.length === 1 ? st.items[0].title : '');
-    a.textContent = st.name + ' 사이트에서 직접 보기 ↗';
-    return a;
+    return fillLibLink(a, name, url);   // 주소가 없으면 '도서관 검색 ↗'(네이버 검색)
   }
 
   /* ---- 도서관 대출 가능 캐시 갱신 + 카드 버튼 표시 ---- */
