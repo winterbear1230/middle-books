@@ -821,8 +821,10 @@
   }
 
   /* 선택 해제 — 우리동네 도서관을 '고르기 전' 상태로 되돌립니다.
-     즐겨찾기(mb.v1.libFavs)와 내 서재(mb.v1.shelf)는 그대로 둡니다. */
-  function clearLibrary() {
+     즐겨찾기(mb.v1.libFavs)와 내 서재(mb.v1.shelf)는 그대로 둡니다.
+     keepPicker 가 true 면 도서관 찾기 창은 열어 둔 채 목록만 다시 그립니다
+     (목록의 '선택됨'을 다시 누를 때 → 그 자리에서 '선택'으로 바뀜). */
+  function clearLibrary(keepPicker) {
     if (!state.libKey) return;
     var prev = libInfo(state.libKey);
     var wasAvailOnly = state.availOnly;
@@ -833,13 +835,17 @@
     try { localStorage.removeItem(KEYS.lib); } catch (e) {}
     try { localStorage.removeItem(KEYS.avail); } catch (e) {}
     state.availOnly = false;         // 도서관 대출 가능만 보기도 함께 끕니다
-    state.pendingLoanKey = null;
-    state.pendingFilter = false;
-    if ($('libPicker') && !$('libPicker').hidden) closeSheet('picker');
+    var pickerOpen = $('libPicker') && !$('libPicker').hidden;
+    if (pickerOpen && !keepPicker) {
+      state.pendingLoanKey = null;
+      state.pendingFilter = false;
+      closeSheet('picker');
+    }
     setStatus('');
     updateLibBar();
     paintCardAvail();
     apply();
+    if (pickerOpen && keepPicker) renderLibPicker();   // 고른 도서관 행을 바로 '선택'으로
     toast(wasAvailOnly
       ? '도서관 선택을 해제했어요 · ‘도서관 대출 가능만 보기’도 함께 꺼졌어요'
       : (prev ? '「' + prev.name + '」 선택을 해제했어요' : '도서관 선택을 해제했어요'));
@@ -988,7 +994,7 @@
       go.textContent = chosen ? '선택됨' : '선택';
       go.setAttribute('aria-label', chosen ? info.name + ' 선택 해제' : info.name + ' 우리동네 도서관으로 선택');
       go.addEventListener('click', function () {
-        if (chosen) { clearLibrary(); return; }   // 이미 고른 도서관의 '선택됨'을 다시 누르면 해제
+        if (chosen) { clearLibrary(true); return; }   // 이미 고른 도서관의 '선택됨'을 다시 누르면 그 자리에서 해제
         closeSheet('picker');
         selectLibrary(info.key);
       });
